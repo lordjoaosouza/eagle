@@ -6,9 +6,13 @@ Each version names its protocol. Computers and phones only talk to others with t
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
+Protocol 4.
+
 ### Added
 
-- Updates from Eagle itself: it says when there is a new version, and downloads, checks and installs it when asked. Also as `eagle update`. Whoever has 0.1.0 still needs to install the next version by hand.
+- Updates from Eagle itself: it says when there is a new version, and downloads, checks and installs it when asked. Also as `eagle update`. Whoever has 0.1.0 still needs to install this version by hand.
 
 ### Changed
 
@@ -34,5 +38,6 @@ First release. Protocol 4.
 - iPhone app with screen, touch, keyboard, sound and files, and an Apple Watch app that goes through it.
 - Interface in English and Portuguese.
 
-[Unreleased]: https://github.com/lordjoaosouza/eagle/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/lordjoaosouza/eagle/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/lordjoaosouza/eagle/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/lordjoaosouza/eagle/releases/tag/v0.1.0
