@@ -143,7 +143,7 @@ impl Live {
         let frame = match self.interface.next_frame(&self.gpu.device) {
             Ok(frame) => frame,
             Err(unavailable) => {
-                self.free_textures(&out.textures_delta);
+                self.free_textures(out.textures_delta);
                 let soon = Instant::now()
                     + match unavailable {
                         Unavailable::TryAgain => RETRY_A_LOST_SURFACE,
@@ -157,7 +157,7 @@ impl Live {
         self.paint(view, &frame, &shapes, out.pixels_per_point, dark);
         self.window.pre_present_notify();
         self.gpu.queue.present(frame);
-        self.free_textures(&out.textures_delta);
+        self.free_textures(out.textures_delta);
         repaint_at
     }
 
@@ -170,10 +170,11 @@ impl Live {
         }
     }
 
-    fn free_textures(&mut self, delta: &egui::TexturesDelta) {
+    fn free_textures(&mut self, mut delta: egui::TexturesDelta) {
         for id in &delta.free {
             self.renderer.free_texture(id);
         }
+        delta.clear();
     }
 
     fn paint(
