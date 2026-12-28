@@ -1,0 +1,85 @@
+[package]
+name = "eagle"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+description = "Control your computers from one another, inside your own tailnet"
+repository = "https://github.com/lordjoaosouza/eagle"
+readme = "README.md"
+
+[features]
+script = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_bytes = "0.11"
+postcard = { version = "1.1", default-features = false, features = ["use-std"] }
+socket2 = "0.6"
+unsafe-libopus = "0.1.3"
+winit = "0.30.13"
+wgpu = { version = "30", default-features = false, features = ["std", "wgsl", "metal", "vulkan"] }
+egui = "0.38"
+egui-winit = { version = "0.38", default-features = false, features = ["links"] }
+egui-wgpu = { version = "0.38", default-features = false }
+png = "0.18"
+pollster = "0.4"
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+block2 = "0.6"
+dispatch2 = "0.3"
+objc2-foundation = "0.3"
+objc2-app-kit = "0.3"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-core-media = "0.3"
+objc2-core-video = "0.3"
+objc2-core-audio-types = "0.3"
+objc2-screen-capture-kit = "0.3"
+objc2-video-toolbox = "0.3"
+objc2-quartz-core = "0.3"
+cpal = "0.18"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { version = "6.9", default-features = false, features = ["default-rt", "proxy"] }
+futures-util = { version = "0.3", default-features = false }
+ksni = { version = "0.4", default-features = false, features = ["zruntime", "blocking"] }
+pipewire = { version = "0.10", features = ["v0_3_44"] }
+openh264 = "0.9"
+resvg = { version = "0.51", default-features = false }
+libloading = "0.8"
+arboard = { version = "3.6", default-features = false, features = ["image-data"] }
+
+[lints.clippy]
+cloned_instead_of_copied = "warn"
+dbg_macro = "warn"
+explicit_iter_loop = "warn"
+if_not_else = "warn"
+implicit_clone = "warn"
+items_after_statements = "warn"
+manual_let_else = "warn"
+map_unwrap_or = "warn"
+match_same_arms = "warn"
+redundant_clone = "warn"
+redundant_closure_for_method_calls = "warn"
+semicolon_if_nothing_returned = "warn"
+todo = "warn"
+unimplemented = "warn"
+uninlined_format_args = "warn"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "unwind"
+
+[profile.quick]
+inherits = "release"
+lto = "off"
+codegen-units = 16
+incremental = true
+strip = false

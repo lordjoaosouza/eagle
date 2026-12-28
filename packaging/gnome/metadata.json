@@ -1,0 +1,7 @@
+{
+  "uuid": "eagle@lordjoaosouza.github.io",
+  "name": "Eagle",
+  "description": "Eagle's menu in the top bar: your computers, who is connected and sharing.",
+  "url": "https://github.com/lordjoaosouza/eagle",
+  "shell-version": ["48", "49", "50"]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "eagle-mobile",
+  "version": "0.1.0",
+  "main": "expo-router/entry",
+  "dependencies": {
+    "@expo/ui": "~58.2.1",
+    "expo": "~58.1.5",
+    "expo-constants": "~58.0.16",
+    "expo-document-picker": "~58.0.5",
+    "expo-file-system": "~58.0.18",
+    "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.8",
+    "expo-linking": "~58.0.18",
+    "expo-router": "~58.1.2",
+    "expo-sharing": "~58.0.25",
+    "expo-splash-screen": "~58.0.16",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0"
+  },
+  "devDependencies": {
+    "@bacons/apple-targets": "~5.0.0",
+    "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
+    "prettier": "^3.10.3",
+    "sf-symbols-typescript": "^2.2.0",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo run:ios",
+    "check": "tsc --noEmit",
+    "lint": "expo lint && prettier --check .",
+    "format": "prettier --write . && swift format format -i -r modules/eagle/ios targets",
+    "test": "swift test --package-path modules/eagle/ios"
+  },
+  "private": true,
+  "license": "MIT"
+}

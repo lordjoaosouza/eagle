@@ -1,0 +1,29 @@
+# Changelog
+
+What changes for the people who use Eagle, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org). [Releasing](docs/releasing.md) says what each number means here.
+
+Each version names its protocol. Computers and phones only talk to others with the same one.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-28
+
+First release. Protocol 4.
+
+### Added
+
+- Remote screen between Macs and Linux computers with GNOME, with hardware video in HEVC or H.264 and a quality that follows the network.
+- Mouse, scrolling and keyboard, with Command and Ctrl translated between systems.
+- Every display of the other computer, and a virtual one the size of the window when it is a Mac.
+- Copy and paste of text, HTML, images and files, in both directions.
+- The other computer's files in Finder and in GNOME Files.
+- Sound from the other computer.
+- Waking computers that sleep on the same local network.
+- Menu in the Mac's menu bar and in GNOME's top bar, with every computer and who is connected.
+- Command line for all of it.
+- Packages ready to install, with their checksums: `.dmg` for the Mac, `.deb` for Ubuntu and `.tar.gz` for other Linux systems.
+- iPhone app with screen, touch, keyboard, sound and files, and an Apple Watch app that goes through it.
+- Interface in English and Portuguese.
+
+[Unreleased]: https://github.com/lordjoaosouza/eagle/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/lordjoaosouza/eagle/releases/tag/v0.1.0

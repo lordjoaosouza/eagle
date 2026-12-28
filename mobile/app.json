@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Eagle",
+    "slug": "eagle",
+    "scheme": "eagle",
+    "version": "0.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios"],
+    "ios": {
+      "bundleIdentifier": "dev.eagle.mobile",
+      "supportsTablet": true,
+      "requireFullScreen": true,
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Eagle connects to your computers on your tailnet.",
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIFileSharingEnabled": false,
+        "UIViewControllerBasedStatusBarAppearance": true
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/eagle.png",
+          "imageWidth": 120,
+          "backgroundColor": "#1d2028"
+        }
+      ],
+      "expo-font",
+      "@bacons/apple-targets"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
