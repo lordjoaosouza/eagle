@@ -30,7 +30,7 @@ pub use permissions::{
     request_permission,
 };
 pub use power::keep_awake;
-pub use update::{install, package};
+pub use update::{install, package, update_keeps_permissions};
 pub use virtual_display::{add_virtual, can_virtual, remove_virtual};
 
 use crate::i18n::Msg;
