@@ -46,6 +46,11 @@ pub trait View {
         Palette::new(dark).background
     }
 
+    #[cfg(target_os = "linux")]
+    fn content_height(&self) -> Option<f32> {
+        None
+    }
+
     fn wants_to_close(&self) -> bool {
         false
     }

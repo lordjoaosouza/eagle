@@ -99,6 +99,7 @@ The source has no explanatory comments: names and types say what the code does. 
 
 - **Gold always means "connected"**, and is Eagle's only color of its own.
 - **Nothing moves by itself.** Numbers that change have a fixed space, and a changed delay does not rebuild a window.
+- **The window is as tall as its content**, so nothing is hidden behind scrolling, and scrolls only when the screen is too short. Its height changes only together with the content, and never shrinks under someone who made it larger.
 - **Glass over a picture is always dark**, which reads best. Elsewhere the person's own style applies.
 - **egui blends in gamma space**, so its target is a plain format, not sRGB.
 - **Images in the tray menu differ between the two Linux paths.** GNOME's AppIndicator menu has one line of text and one picture at the end, so the status follows the name there. Eagle's own extension has a column for it.
@@ -135,6 +136,7 @@ The source has no explanatory comments: names and types say what the code does. 
 - **The phone finds the computers through Tailscale's own DNS.** iOS gives no way to ask the Tailscale app who is on the tailnet, but its resolver at `100.100.100.100` answers which name each address has, from the phone itself. The search asks about every address Tailscale can give, and the first computer running Eagle that turns up tells about the others.
 - **Common names go first.** The whole range is four million addresses and takes seconds, or longer on a phone. Names like `macbook` and `ubuntu` are tried while it runs, and usually end the search at once.
 - **The search stops at the first answer that did not come from Tailscale.** Its own answers are marked as authoritative. One without the mark was passed on to another DNS server, which should not be asked about a whole tailnet.
+- **A computer leaves the list when Tailscale's DNS no longer knows its address.** One that is off still has a name there, so it stays. Being absent from another computer's answer is not enough, because each one only tells about those it has seen running Eagle. Without a name for the phone itself, the answer is not trusted and nobody is forgotten.
 - **Names chosen on the phone stay on it**, as each computer already keeps its own.
 - **The session page measures its own safe area.** It covers the others, and the pages underneath do not follow the rotation, so their margins would be the portrait ones.
 - **SwiftUI draws the lists, menus and buttons.** Glass, swipe actions and context menus then come from the system instead of being imitated. The picture, the pointer and the keyboard stay in UIKit.

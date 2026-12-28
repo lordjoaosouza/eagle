@@ -17,7 +17,7 @@ pub struct AgentLink {
 
 impl AgentLink {
     pub fn open(waker: Waker) -> Self {
-        let latest = Arc::new(Mutex::new(Latest::default()));
+        let latest = Arc::new(Mutex::new((ask_now(), None)));
         let (commands, received) = channel();
         thread::spawn({
             let latest = latest.clone();
@@ -33,6 +33,14 @@ impl AgentLink {
     pub fn send(&self, cmd: Cmd) {
         let _ = self.commands.send(cmd);
     }
+}
+
+fn ask_now() -> Option<Snapshot> {
+    let snapshot = agent::ask(&Cmd::State).ok()?;
+    Some(Snapshot {
+        failed: None,
+        ..snapshot
+    })
 }
 
 fn talk(commands: &Receiver<Cmd>, latest: &Mutex<Latest>, waker: &Waker) {

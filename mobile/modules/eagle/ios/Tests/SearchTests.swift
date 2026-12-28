@@ -144,6 +144,35 @@ private struct Nobody: Error {}
         #expect(list.namedAsInTailnet { _ in throw TailnetIsSilent() } == list)
     }
 
+    @Test func whoLeftTheTailnetIsForgotten() {
+        let gone = Computer(
+            id: "b", name: "old", os: .linux, address: "100.64.1.9", isOnline: false)
+        let known = [computer("a", name: "pc", isOnline: false), gone]
+        let own: UInt32 = 0x6440_0001
+        let names = [own: "phone.x.ts.net", address: "pc.x.ts.net"]
+        let asked = { (block: Range<UInt32>) in names.filter { block.contains($0.key) } }
+        #expect(known.inTailnet(of: own, by: asked).map(\.id) == ["a"])
+    }
+
+    @Test func nobodyIsForgottenWithoutACertainAnswer() {
+        let known = [computer("a", name: "pc")]
+        let own: UInt32 = 0x6440_0001
+        #expect(known.inTailnet(of: own) { _ in [:] } == known)
+        #expect(known.inTailnet(of: own) { _ in throw TailnetIsSilent() } == known)
+        let onlyItself = known.inTailnet(of: own) { block in
+            guard block.contains(own) else { throw TailnetIsSilent() }
+            return [own: "phone.x.ts.net"]
+        }
+        #expect(onlyItself == known)
+    }
+
+    @Test func aComputerAddedAgainReplacesTheOldOne() {
+        let refreshed = [computer("old", name: "pc")].refreshed { _ in
+            [computer("new", name: "pc")]
+        }
+        #expect(refreshed.map(\.id) == ["new"])
+    }
+
     @Test func aNameGivenHereSurvivesARefresh() {
         let given = [computer("a", name: "Desk", isOnline: false)]
         let refreshed = given.refreshed { _ in

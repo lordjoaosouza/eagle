@@ -6,6 +6,16 @@ Each version names its protocol. Computers and phones only talk to others with t
 
 ## [Unreleased]
 
+### Changed
+
+- The window opens with the size of what it shows, on the Mac and on Linux, and follows it when something appears or goes away. That is also the smallest it can be. A window made larger by hand stays that way.
+
+### Fixed
+
+- On the iPhone and the Apple Watch, computers that left the tailnet no longer stay in the list.
+- On a Mac, the text shown while there is no other computer is no longer cut.
+- On Linux, the name is centered in its field while renaming a computer.
+
 ## [0.2.0] - 2026-12-28
 
 Protocol 4.

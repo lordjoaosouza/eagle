@@ -6,6 +6,7 @@ declare class EagleModule extends NativeModule<EagleEvents> {
   computers(host: string): Promise<Computer[]>;
   search(): Promise<Computer[] | null>;
   stopSearch(): void;
+  inTailnet(computers: Computer[]): Promise<string[]>;
   shareWithWatch(computers: Computer[]): void;
 
   connect(host: string, name: string, os: string, quality: Quality, audio: boolean): void;

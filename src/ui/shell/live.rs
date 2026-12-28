@@ -2,6 +2,8 @@ use super::gpu::{self, Gpu};
 use super::surface::{Surface, Unavailable};
 use super::{Options, View, Wake, Waker};
 use crate::i18n::Msg;
+#[cfg(target_os = "linux")]
+use crate::ui::fit::{self, Fit};
 #[cfg(target_os = "macos")]
 use crate::ui::glass::{self, Layers};
 use crate::ui::{icons, theme};
@@ -16,6 +18,8 @@ use winit::window::{Icon, Window, WindowAttributes};
 
 const RETRY_A_LOST_SURFACE: Duration = Duration::from_millis(8);
 const RETRY_A_HIDDEN_SURFACE: Duration = Duration::from_millis(100);
+#[cfg(target_os = "linux")]
+const BARS_OF_THE_DESKTOP: f64 = 96.0;
 
 pub struct Live {
     window: Arc<Window>,
@@ -27,6 +31,8 @@ pub struct Live {
     gpu: Gpu,
     renderer: egui_wgpu::Renderer,
     egui: egui_winit::State,
+    #[cfg(target_os = "linux")]
+    fit: Fit,
 }
 
 impl Live {
@@ -85,6 +91,8 @@ impl Live {
             },
             renderer,
             egui,
+            #[cfg(target_os = "linux")]
+            fit: Fit::default(),
         })
     }
 
@@ -128,6 +136,10 @@ impl Live {
         let ctx = self.egui.egui_ctx().clone();
         let input = self.egui.take_egui_input(&self.window);
         let out = ctx.run_ui(input, |ui| view.ui(ui, &self.window));
+        #[cfg(target_os = "linux")]
+        if let Some(height) = view.content_height() {
+            self.fit(height.into());
+        }
         let mut platform = out.platform_output;
         if view.owns_cursor() {
             platform.cursor_icon = egui::CursorIcon::Default;
@@ -159,6 +171,25 @@ impl Live {
         self.gpu.queue.present(frame);
         self.free_textures(out.textures_delta);
         repaint_at
+    }
+
+    #[cfg(target_os = "linux")]
+    fn fit(&mut self, content: f64) {
+        let now: LogicalSize<f64> = self
+            .window
+            .inner_size()
+            .to_logical(self.window.scale_factor());
+        let needed = content.ceil().min(tallest(&self.window));
+        let Some(height) = self.fit.new_height(now.height, needed) else {
+            return;
+        };
+        let smallest = LogicalSize::new(fit::WIDTH, needed);
+        self.window.set_min_inner_size(Some(smallest));
+        let size = LogicalSize::new(now.width.max(fit::WIDTH), height);
+        if let Some(size) = self.window.request_inner_size(size) {
+            self.resize(size.width, size.height);
+        }
+        self.window.request_redraw();
     }
 
     fn update_textures(&mut self, delta: &egui::TexturesDelta) {
@@ -230,6 +261,17 @@ impl Live {
         self.gpu.queue.present(frame);
         Ok(())
     }
+}
+
+#[cfg(target_os = "linux")]
+fn tallest(window: &Window) -> f64 {
+    let height = match window.current_monitor() {
+        Some(monitor) => Some(monitor.size().height),
+        None => window.available_monitors().map(|m| m.size().height).min(),
+    };
+    height.filter(|h| *h > 0).map_or(f64::INFINITY, |h| {
+        f64::from(h) / window.scale_factor() - BARS_OF_THE_DESKTOP
+    })
 }
 
 fn attributes(options: &Options) -> WindowAttributes {
