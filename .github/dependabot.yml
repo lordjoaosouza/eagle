@@ -8,6 +8,9 @@ updates:
     groups:
       compatible:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: wgpu
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

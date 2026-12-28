@@ -144,6 +144,7 @@ The source has no explanatory comments: names and types say what the code does. 
 
 - **`postcard` without its default features**, which bring an old `heapless` with known soundness problems.
 - **`unsafe-libopus`** is Opus translated to Rust, so no system library is needed.
+- **`wgpu` stays at the version that `egui-wgpu` uses**, since each hands the other its types. Dependabot does not offer its major versions, which can only come together with one of `egui`.
 - **`@expo/ui`** gives JavaScript the SwiftUI components, so the iPhone app has the system's own look without a second set of Swift pages.
 - **`@bacons/apple-targets`** puts the watch app in the Xcode project that Expo generates, which Expo does not do by itself.
 - **`libva` is loaded when present** and never linked, so Eagle runs without it and encodes on the processor.
