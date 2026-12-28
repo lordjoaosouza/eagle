@@ -12,7 +12,7 @@ Protocol 4.
 
 ### Added
 
-- Updates from Eagle itself: it says when there is a new version, and downloads, checks and installs it when asked. Also as `eagle update`. Whoever has 0.1.0 still needs to install the next version by hand.
+- Updates from Eagle itself: it says when there is a new version, and downloads, checks and installs it when asked. Also as `eagle update`. Whoever has 0.1.0 still needs to install this version by hand.
 
 ### Changed
 
