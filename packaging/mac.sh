@@ -95,7 +95,7 @@ sign_package() {
 
 have_apple_check_it() {
   local package=$1
-  xcrun notarytool submit "$package" --wait --timeout 45m \
+  xcrun notarytool submit "$package" --wait --timeout 2h \
     --key "$NOTARY_KEY_FILE" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER"
   xcrun stapler staple "$package"
   spctl --assess --type open --context context:primary-signature --verbose "$package"
