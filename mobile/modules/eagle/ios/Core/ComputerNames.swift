@@ -4,17 +4,20 @@ extension [Computer] {
     func namedAsInTailnet(by names: ComputerSearch.Names) -> [Computer] {
         map {
             var computer = $0
-            if let address = address(of: $0), let name = try? names(address..<address + 1)[address]
+            if let address = $0.tailnetAddress,
+                let name = try? names(address..<address + 1)[address]
             {
                 computer.name = String(name.prefix { $0 != "." })
             }
             return computer
         }
     }
+}
 
-    private func address(of computer: Computer) -> UInt32? {
+extension Computer {
+    var tailnetAddress: UInt32? {
         var ip = in_addr()
-        guard inet_pton(AF_INET, computer.address, &ip) == 1 else { return nil }
+        guard inet_pton(AF_INET, address, &ip) == 1 else { return nil }
         return UInt32(bigEndian: ip.s_addr)
     }
 }

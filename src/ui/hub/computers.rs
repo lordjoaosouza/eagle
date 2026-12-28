@@ -5,7 +5,7 @@ use crate::t;
 use crate::ui::icons::{self, Icon, square};
 use crate::ui::theme::Palette;
 use crate::ui::widgets::{button, paragraph, tool};
-use egui::{Key, Rect, Sense, TextEdit, Ui, pos2, vec2};
+use egui::{Align2, Key, Rect, Sense, TextEdit, Ui, pos2, vec2};
 
 const ROW_HEIGHT: f32 = 60.0;
 const LOGO_SIDE: f32 = 28.0;
@@ -166,7 +166,11 @@ fn show_name_field(ui: &mut Ui, row: Rect, controls: Rect, r: &mut Renaming) -> 
         vec2(width, FIELD_HEIGHT),
     );
     let hint = t!("Nome do Tailscale", "Name from Tailscale");
-    let field = ui.put(place, TextEdit::singleline(&mut r.name).hint_text(hint));
+    let edit = TextEdit::singleline(&mut r.name)
+        .hint_text(hint)
+        .min_size(place.size())
+        .align(Align2::LEFT_CENTER);
+    let field = ui.put(place, edit);
     if std::mem::take(&mut r.must_focus) {
         field.request_focus();
     }

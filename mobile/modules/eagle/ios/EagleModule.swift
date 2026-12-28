@@ -31,6 +31,10 @@ public class EagleModule: Module {
         }.runOnQueue(work)
         Function("stopSearch") { replaceSearch(with: nil) }
 
+        AsyncFunction("inTailnet") { (computers: [[String: Any]]) -> [String] in
+            computers.compactMap(Computer.init(fromScript:)).inTailnet().map(\.id)
+        }.runOnQueue(work)
+
         Function("shareWithWatch") { (computers: [[String: Any]]) in
             WatchRelay.savedComputers.save(computers.compactMap(Computer.init(fromScript:)))
         }

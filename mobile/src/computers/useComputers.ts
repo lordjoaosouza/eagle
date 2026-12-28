@@ -6,7 +6,7 @@ import { AppState } from 'react-native';
 import Eagle from '../../modules/eagle';
 import { showFailure } from '../lib/dialogs';
 import { t } from '../lib/i18n';
-import { get, merge, named, update, useSaved } from '../lib/store';
+import { forget, get, merge, named, update, useSaved } from '../lib/store';
 
 export type Search = 'running' | 'foundNothing' | 'tailscaleIsOff' | 'done';
 
@@ -18,7 +18,14 @@ function whoToAsk(): string[] {
   return [...new Set([...online, ...hosts, ...computers.map((c) => c.address)])];
 }
 
+async function forgetRemoved() {
+  const { computers } = get();
+  const remaining = await Eagle.inTailnet(computers).catch(() => null);
+  if (remaining) forget(new Set(computers.map((c) => c.id).filter((id) => !remaining.includes(id))));
+}
+
 async function refresh(): Promise<boolean> {
+  await forgetRemoved();
   for (const host of whoToAsk()) {
     const found = await Eagle.computers(host).catch(() => null);
     if (found) {
@@ -38,11 +45,10 @@ export function useComputers() {
   const [isAdding, setAdding] = useState(false);
   const [hasAnswer, setAnswer] = useState(true);
 
-  const reload = useCallback(async () => setAnswer(await refresh()), []);
-
   const lookForAll = useCallback(async () => {
     setSearch('running');
     try {
+      await forgetRemoved();
       const found = await Eagle.search();
       if (!found) return;
       merge(found);
@@ -53,6 +59,11 @@ export function useComputers() {
       setSearch(isOff ? 'tailscaleIsOff' : 'foundNothing');
     }
   }, []);
+
+  const reload = useCallback(async () => {
+    setAnswer(await refresh());
+    if (get().computers.length === 0) await lookForAll();
+  }, [lookForAll]);
 
   const add = useCallback(async (text: string) => {
     const host = text.trim();

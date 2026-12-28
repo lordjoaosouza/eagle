@@ -1,8 +1,9 @@
-use super::layout::{Logo, Row, heading, separated};
+use super::layout::{Logo, Row, heading, paragraph, separated};
 use super::{MainWindow, SIDE_MARGIN};
 use crate::agent::{Cmd, Link, Peer, Snapshot};
 use crate::platform::Permission;
 use crate::t;
+use crate::ui::fit;
 use crate::update::Update;
 use objc2::rc::Retained;
 use objc2::{DefinedClass, MainThreadOnly};
@@ -79,7 +80,8 @@ impl MainWindow {
                 "Instale e abra o Eagle em outra máquina da sua tailnet e ela aparece aqui sozinha.",
                 "Install and open Eagle on another machine in your tailnet and it shows up here by itself."
             );
-            computers.push(self.row(Row::new(text)));
+            let width = fit::WIDTH - 2.0 * SIDE_MARGIN;
+            computers.push(paragraph(text, width, self.mtm()));
         }
         self.add_group(&computers);
         self.add_heading(t!("Este computador", "This computer"));

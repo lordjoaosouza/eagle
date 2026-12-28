@@ -56,8 +56,12 @@ export function useSaved(): Saved {
 }
 
 export function merge(found: Computer[]) {
-  const byId = new Map([...saved.computers, ...found].map((c) => [c.id, c]));
-  update({ computers: [...byId.values()] });
+  const known = saved.computers.filter((c) => !found.some((f) => f.id === c.id || f.address === c.address));
+  update({ computers: [...known, ...found] });
+}
+
+export function forget(ids: Set<string>) {
+  if (ids.size > 0) update({ computers: saved.computers.filter((c) => !ids.has(c.id)) });
 }
 
 export function named({ computers, names }: Saved): Computer[] {

@@ -6,6 +6,7 @@ use super::run_command;
 use crate::agent::{Agent, Cmd, Peer, Snapshot};
 use crate::platform;
 use crate::ui::appkit::{bring_to_front, ns};
+use crate::ui::fit::{self, Fit};
 use crate::{t, tf};
 use content::Act;
 use layout::{TopDownView, pin};
@@ -14,8 +15,8 @@ use objc2::runtime::ProtocolObject;
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
     NSAlert, NSAlertFirstButtonReturn, NSApplication, NSApplicationActivationPolicy,
-    NSBackingStoreType, NSControl, NSLayoutAttribute, NSScrollView, NSStackView, NSTextField,
-    NSToolbar, NSUserInterfaceLayoutOrientation, NSVisualEffectBlendingMode,
+    NSBackingStoreType, NSControl, NSLayoutAttribute, NSScreen, NSScrollView, NSStackView,
+    NSTextField, NSToolbar, NSUserInterfaceLayoutOrientation, NSVisualEffectBlendingMode,
     NSVisualEffectMaterial, NSVisualEffectState, NSVisualEffectView, NSWindow, NSWindowDelegate,
     NSWindowStyleMask, NSWindowTabbingMode, NSWindowToolbarStyle,
 };
@@ -25,8 +26,7 @@ use objc2_foundation::{
 use std::cell::{Cell, RefCell};
 use std::sync::Arc;
 
-const SIZE: NSSize = NSSize::new(480.0, 660.0);
-const SMALLEST: NSSize = NSSize::new(420.0, 380.0);
+const SIZE_BEFORE_THE_CONTENT: NSSize = NSSize::new(fit::WIDTH, 420.0);
 const NAME_FIELD: NSSize = NSSize::new(260.0, 24.0);
 const REFRESH_SECONDS: f64 = 1.5;
 const DELAY_STEP_MS: u32 = 25;
@@ -45,6 +45,7 @@ pub struct Ivars {
     acts: RefCell<Vec<Act>>,
     shown: RefCell<Option<Snapshot>>,
     is_choosing_access: Cell<bool>,
+    fit: RefCell<Fit>,
 }
 
 define_class!(
@@ -98,6 +99,7 @@ impl MainWindow {
             acts: RefCell::default(),
             shown: RefCell::default(),
             is_choosing_access: Cell::new(false),
+            fit: RefCell::default(),
         });
         let this: Retained<Self> = unsafe { msg_send![super(this), init] };
         window.setDelegate(Some(ProtocolObject::from_ref(&*this)));
@@ -110,6 +112,7 @@ impl MainWindow {
                 true,
             )
         };
+        this.refresh();
         window.center();
         this
     }
@@ -118,6 +121,10 @@ impl MainWindow {
         NSApplication::sharedApplication(self.mtm())
             .setActivationPolicy(NSApplicationActivationPolicy::Regular);
         self.refresh();
+        if !self.ivars().window.isVisible() {
+            self.ivars().fit.take();
+            self.fit();
+        }
         self.ivars().window.makeKeyAndOrderFront(None);
         bring_to_front(self.mtm());
     }
@@ -138,6 +145,28 @@ impl MainWindow {
         }
         self.fill(&now);
         *self.ivars().shown.borrow_mut() = Some(now);
+        self.fit();
+    }
+
+    fn fit(&self) {
+        let window = &self.ivars().window;
+        let frame = window.frame();
+        let screen = window.screen().or_else(|| NSScreen::mainScreen(self.mtm()));
+        let room = screen.map_or(frame, |s| s.visibleFrame());
+        let title_bar = frame.size.height - window.contentLayoutRect().size.height;
+        let content = self.ivars().content.fittingSize().height;
+        let needed = (content + title_bar).ceil().min(room.size.height);
+        let mut fit = self.ivars().fit.borrow_mut();
+        let Some(height) = fit.new_height(frame.size.height, needed) else {
+            return;
+        };
+        drop(fit);
+        window.setContentMinSize(NSSize::new(fit::WIDTH, needed));
+        let top = frame.origin.y + frame.size.height;
+        let bottom = (top - height).max(room.origin.y);
+        let size = NSSize::new(frame.size.width, height);
+        let place = NSRect::new(NSPoint::new(frame.origin.x, bottom), size);
+        window.setFrame_display(place, true);
     }
 
     fn perform(&self, act: Act, is_on: bool) {
@@ -183,7 +212,7 @@ fn make_window(mtm: MainThreadMarker) -> Retained<NSWindow> {
     let window = unsafe {
         NSWindow::initWithContentRect_styleMask_backing_defer(
             NSWindow::alloc(mtm),
-            NSRect::new(NSPoint::ZERO, SIZE),
+            NSRect::new(NSPoint::ZERO, SIZE_BEFORE_THE_CONTENT),
             style,
             NSBackingStoreType::Buffered,
             false,
@@ -191,7 +220,6 @@ fn make_window(mtm: MainThreadMarker) -> Retained<NSWindow> {
     };
     unsafe { window.setReleasedWhenClosed(false) };
     window.setTitle(&ns("Eagle"));
-    window.setContentMinSize(SMALLEST);
     let toolbar = NSToolbar::initWithIdentifier(NSToolbar::alloc(mtm), &ns("main"));
     window.setToolbar(Some(&toolbar));
     window.setToolbarStyle(NSWindowToolbarStyle::Unified);

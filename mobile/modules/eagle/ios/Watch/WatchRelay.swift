@@ -18,7 +18,10 @@ final class WatchRelay: NSObject {
         time.extend()
         switch request {
         case .computers:
-            asking.async { reply(.computers(WatchRelay.savedComputers.load().refreshed())) }
+            asking.async {
+                let known = WatchRelay.savedComputers.load().inTailnet()
+                reply(.computers(known.refreshed()))
+            }
         case let .control(address, events, framing):
             reply(.control(control.perform(events, framing: framing, at: address)))
         case let .picture(address, number):

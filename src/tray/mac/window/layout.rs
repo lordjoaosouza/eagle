@@ -133,6 +133,19 @@ fn stretching_gap(mtm: MainThreadMarker) -> Retained<NSView> {
     gap
 }
 
+pub fn paragraph(text: &str, width: f64, mtm: MainThreadMarker) -> Retained<NSView> {
+    let font = NSFont::systemFontOfSize(TITLE_SIZE);
+    let text = NSTextField::wrappingLabelWithString(&ns(text), mtm);
+    text.setSelectable(false);
+    text.setFont(Some(&font));
+    text.setTextColor(Some(&NSColor::secondaryLabelColor()));
+    text.setPreferredMaxLayoutWidth(width - 2.0 * ROW_SIDE);
+    let row = NSStackView::new(mtm);
+    row.setEdgeInsets(ROW_MARGINS);
+    row.addArrangedSubview(&text);
+    Retained::into_super(row)
+}
+
 pub fn heading(text: &str, mtm: MainThreadMarker) -> Retained<NSTextField> {
     let font = NSFont::boldSystemFontOfSize(TITLE_SIZE);
     label(text, &font, &NSColor::secondaryLabelColor(), mtm)

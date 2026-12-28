@@ -1,5 +1,6 @@
 #[cfg(target_os = "macos")]
 pub mod appkit;
+pub mod fit;
 #[cfg(target_os = "macos")]
 mod glass;
 #[cfg(target_os = "linux")]

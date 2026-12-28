@@ -4,6 +4,7 @@ mod this_computer;
 mod updates;
 mod widgets;
 
+use super::fit;
 use super::icons::{self, square};
 use super::shell::{self, Gpu, Options, View, Waker};
 use super::theme::{Font, Palette, font, job};
@@ -24,23 +25,26 @@ const MARK_SIDE: f32 = 52.0;
 const AFTER_MARK: f32 = 66.0;
 const EYE_IN_THE_MARK: f32 = 19.5 / 24.0;
 const EYE_RADIUS: f32 = 5.6;
+const HEIGHT_WHILE_OPENING: f64 = 420.0;
 
 struct Hub {
     agent: AgentLink,
     is_choosing_access: bool,
     renaming: Option<Renaming>,
+    content_height: Option<f32>,
 }
 
 pub fn run() -> Result<(), Msg> {
     let options = Options {
         title: "Eagle".into(),
-        size: (480.0, 700.0),
-        smallest: (400.0, 420.0),
+        size: (fit::WIDTH, HEIGHT_WHILE_OPENING),
+        smallest: (fit::WIDTH, HEIGHT_WHILE_OPENING),
     };
     shell::run(options, |waker: Waker, _: &Gpu| Hub {
         agent: AgentLink::open(waker),
         is_choosing_access: false,
         renaming: None,
+        content_height: None,
     })
 }
 
@@ -60,12 +64,16 @@ impl View for Hub {
                 None => show_opening(ui),
             });
     }
+
+    fn content_height(&self) -> Option<f32> {
+        self.content_height
+    }
 }
 
 impl Hub {
     fn show(&mut self, ui: &mut Ui, s: &Snapshot, failed: Option<Msg>) {
         let page = ScrollArea::vertical().auto_shrink([false, false]);
-        let commands = page.show(ui, |ui| {
+        let shown = page.show(ui, |ui| {
             ui.set_max_width(ui.available_width() - 8.0);
             show_header(ui, s);
             if let Some(why) = failed {
@@ -81,7 +89,8 @@ impl Hub {
             ui.add_space(18.0);
             commands
         });
-        for cmd in commands.inner {
+        self.content_height = Some(shown.inner_rect.top() + shown.content_size.y);
+        for cmd in shown.inner {
             self.agent.send(cmd);
         }
     }
