@@ -14,6 +14,7 @@ use crate::config::{self, Config};
 use crate::host::Host;
 use crate::i18n::Msg;
 use crate::proto::Os;
+use crate::update::{self, Updates};
 use crate::{client, computers, disk, log, platform, t};
 use ipc::Watchers;
 use std::collections::BTreeMap;
@@ -27,10 +28,12 @@ const TIME_TO_FORGET_A_DISK: Duration = Duration::from_millis(1500);
 pub struct Interface {
     pub changed: Box<dyn Fn() + Send + Sync>,
     pub show_window: fn(),
+    pub open_again: fn() -> io::Result<()>,
 }
 
 pub struct Agent {
     host: Arc<Host>,
+    updates: Arc<Updates>,
     cfg: Arc<RwLock<Config>>,
     name: Mutex<String>,
     peers: Mutex<Vec<Peer>>,
@@ -51,15 +54,20 @@ impl Agent {
         let cfg = Arc::new(RwLock::new(config::load()));
         let interface = Arc::new(interface);
         let watchers = Arc::new(Watchers::default());
-        let host = Host::new(cfg.clone(), {
+        let on_change = || {
             let (interface, watchers) = (interface.clone(), watchers.clone());
             Box::new(move || {
                 (interface.changed)();
                 watchers.notify();
             })
-        });
+        };
+        let host = Host::new(cfg.clone(), on_change());
+        let open_again = interface.open_again;
+        let restart = Box::new(move || restart(open_again));
+        let updates = Updates::new(cfg.clone(), on_change(), restart);
         let agent = Arc::new(Agent {
             host: host.clone(),
+            updates: updates.clone(),
             cfg,
             name: Default::default(),
             peers: Default::default(),
@@ -70,6 +78,7 @@ impl Agent {
             watchers,
         });
         spawn("host", move || host.run())?;
+        spawn("updates", move || updates.follow())?;
         spawn("neighbors", {
             let agent = agent.clone();
             move || agent.follow_neighbors()
@@ -122,6 +131,9 @@ impl Agent {
             peers,
             share: cfg.share,
             autostart: platform::autostart(),
+            version: update::VERSION.into(),
+            update: self.updates.now(),
+            look_for_updates: cfg.look_for_updates,
             failed: None,
         }
     }
@@ -162,6 +174,12 @@ impl Agent {
                 (self.interface.show_window)();
                 Ok(())
             }
+            Cmd::LookForUpdates(on) => {
+                self.change(|c| c.look_for_updates = on)?;
+                if on { self.updates.look() } else { Ok(()) }
+            }
+            Cmd::LookForUpdate => self.updates.look(),
+            Cmd::Update => self.updates.install(),
             Cmd::Quit => quit(),
             Cmd::State | Cmd::Viewing(_) | Cmd::Menu(_) | Cmd::Watch => Ok(()),
         }
@@ -213,9 +231,21 @@ fn open_files(id: &str) -> Result<(), Msg> {
 }
 
 fn quit() -> ! {
+    leave();
+    std::process::exit(0);
+}
+
+fn restart(open_again: fn() -> io::Result<()>) {
+    leave();
+    if let Err(e) = open_again() {
+        log::report(t!("abrir de novo", "opening again"), e);
+    }
+    std::process::exit(0);
+}
+
+fn leave() {
     disk::close_all();
     ipc::stop_listening();
-    std::process::exit(0);
 }
 
 fn spawn(name: &str, f: impl FnOnce() + Send + 'static) -> io::Result<()> {

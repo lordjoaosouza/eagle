@@ -103,6 +103,19 @@ The source has no explanatory comments: names and types say what the code does. 
 - **egui blends in gamma space**, so its target is a plain format, not sRGB.
 - **Images in the tray menu differ between the two Linux paths.** GNOME's AppIndicator menu has one line of text and one picture at the end, so the status follows the name there. Eagle's own extension has a column for it.
 
+## Updates
+
+- **Eagle says when there is a new version and never installs it by itself.** An update closes the sessions and, on a Mac, takes away the permissions, so the moment is the person's choice.
+- **`SHA256SUMS` is all it asks for.** The names in it say the version and the lines say the checksums, so both always come from the same release. GitHub's API would tell the same, with a limit of 60 questions per hour for each address.
+- **The package is the same one people download.** There is no second format to build, test and sign. On Linux, the script inside the `.tar.gz` installs it as it did the first time, so the icon and the extension are updated too.
+- **The new program is opened once before replacing the old one.** `--version` fails if the system is too old for it or the signature is broken, while the old one is still in place.
+- **On a Mac, the two apps change places in one step** (`renamex_np` with `RENAME_SWAP`). There is no moment without an app, and a failure leaves the old one.
+- **On Linux, the agent becomes the new program** (`exec`) instead of opening another. It keeps its process number, so systemd and whoever else started it notice nothing.
+- **On a Mac, the app opens again only after the old process is gone.** Two agents do not run at once: a new one that found the old one still closing disks would give up. The shell that waits has a process group of its own, because launchd ends the whole group of an app opened at login.
+- **The window shows up after an update on a Mac**, since that is where the permissions are given again.
+- **The menu leads to the window instead of updating.** A menu closes when clicked and has nowhere to show progress or a failure.
+- **TLS comes inside the program, and the certificates from the system.** `curl` does not come with every Linux. `rustls` with `aws-lc-rs` is its authors' choice; `ring`, half the size, is marked as obsolete there.
+
 ## GNOME Shell extension
 
 - **It wraps GIO's asynchronous calls itself** instead of using `Gio._promisify`, which changes objects shared with the Shell and every other extension. The Shell already does it to `read_line_async`, with another ending.

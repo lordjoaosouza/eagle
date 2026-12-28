@@ -21,6 +21,7 @@ mod testing;
 mod transfer;
 mod tray;
 mod ui;
+mod update;
 
 use std::process::ExitCode;
 

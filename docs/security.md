@@ -65,7 +65,17 @@ Between an Apple Watch and its iPhone, the pictures of the screen and what you t
 
 To find the computers, the iPhone app asks Tailscale's resolver, inside the phone, which names the tailnet's addresses have. It stops if an answer shows that the questions are being passed on to another DNS server.
 
-There is no Eagle server, account, telemetry, crash report or automatic update.
+There is no Eagle server, account, telemetry or crash report.
+
+## Updates
+
+Eagle never installs anything by itself. What it does:
+
+- **Once a day it asks GitHub** for the list of files of the newest release, over HTTPS and with nothing that identifies you or this computer. As with any site you visit, GitHub sees your IP address. Turn off **Tell me about new versions** and it only asks when you press **Check**.
+- **When you press Update**, it downloads the package of that release and compares it with the SHA-256 in the list. Anything different is thrown away. Then it opens the new version once, to see that it works on this computer, before putting it in place of the old one.
+- **On Ubuntu with the `.deb`**, the system asks for your password, because the package is installed for everyone. Eagle never sees it.
+
+The list and the package come from the same place, so this protects against a broken download or a connection somebody tampered with, and not against somebody who takes over the project's GitHub account. It is the same trust as downloading from the releases page. To check the origin too, use [GitHub's signed statement](user-guide.md#checking-a-download).
 
 ## What this does not cover
 

@@ -118,10 +118,11 @@ It is one crate, because everything ships as one program and nothing in it is re
 ```mermaid
 flowchart TD
   CLI["cli"] --> TRAY["tray"] --> UI["ui"] --> AGENT["agent"]
-  AGENT --> HOST["host"] & CLIENT["client"] & DISK["disk"]
+  AGENT --> HOST["host"] & CLIENT["client"] & DISK["disk"] & UPDATE["update"]
   DISK --> CLIENT
   HOST --> ACCESS["access"]
   HOST & CLIENT & DISK --> TRANSFER["transfer"] & PLATFORM["platform"]
+  UPDATE --> PLATFORM & CONFIG
   ACCESS --> CONFIG["config"] & TAILNET["tailnet"]
   PLATFORM --> MEDIA["media"]
   TRANSFER & CONFIG & TAILNET & MEDIA --> PROTO["proto"]
@@ -137,6 +138,7 @@ flowchart TD
 | | `src/host/` | The sharing side: listeners, connections, sessions, streaming and file operations |
 | | `src/client/` | The viewing side: connection, reconnection, decoding, clipboard |
 | | `src/disk/` | The other computer's files as a disk: `nfs/` for Finder, `dav/` for GNOME Files |
+| | `src/update/` | Finding a new version on GitHub, downloading and checking it. Each system installs it in `src/platform/` |
 | Rules | `src/access.rs` | Who may connect |
 | | `src/computers.rs` | Which computer a name means, and which run Eagle |
 | | `src/media/` | Pacing, bitrate, quality limits, Opus and jitter buffer |

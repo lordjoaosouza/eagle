@@ -4,8 +4,8 @@ mod layout;
 
 use super::run_command;
 use crate::agent::{Agent, Cmd, Peer, Snapshot};
-use crate::t;
 use crate::ui::appkit::{bring_to_front, ns};
+use crate::{t, tf};
 use content::Act;
 use layout::{TopDownView, pin};
 use objc2::rc::Retained;
@@ -149,6 +149,9 @@ impl MainWindow {
                 Some(new_name) => Cmd::Rename(id, new_name),
                 None => return,
             },
+            Act::LookForUpdates => Cmd::LookForUpdates(is_on),
+            Act::Update(version) if agrees_to_update(self.mtm(), &version) => Cmd::Update,
+            Act::Update(_) => return,
             Act::ToggleAccess => {
                 let choosing = &self.ivars().is_choosing_access;
                 choosing.set(!choosing.get());
@@ -226,6 +229,22 @@ fn scrollable(content: &NSStackView, mtm: MainThreadMarker) -> Retained<NSVisual
     background.addSubview(&scroll);
     pin(&scroll, &background);
     background
+}
+
+fn agrees_to_update(mtm: MainThreadMarker, version: &str) -> bool {
+    let alert = NSAlert::new(mtm);
+    alert.setMessageText(&ns(&tf!(
+        "Atualizar para o Eagle {version}?",
+        "Update to Eagle {version}?"
+    )));
+    alert.setInformativeText(&ns(t!(
+        "O Eagle fecha e abre de novo sozinho. Depois, o macOS pede outra vez a gravação de tela e a acessibilidade, que só dá para liberar na frente deste Mac. Até lá, os outros computadores não veem nem controlam esta tela.",
+        "Eagle closes and opens again by itself. Then macOS asks again for screen recording and accessibility, which can only be allowed in front of this Mac. Until then, the other computers cannot see or control this screen."
+    )));
+    alert.addButtonWithTitle(&ns(t!("Atualizar", "Update")));
+    alert.addButtonWithTitle(&ns(t!("Cancelar", "Cancel")));
+    bring_to_front(mtm);
+    alert.runModal() == NSAlertFirstButtonReturn
 }
 
 fn ask_name(mtm: MainThreadMarker, now: &str) -> Option<String> {

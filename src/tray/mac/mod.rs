@@ -5,7 +5,7 @@ use crate::agent::{self, Agent, Cmd, Interface, Menu};
 use crate::i18n::Msg;
 use crate::ui::appkit::{bring_to_front, ns, template_image};
 use crate::ui::icons;
-use crate::{config, msg};
+use crate::{config, msg, platform};
 use dispatch2::DispatchQueue;
 use objc2::rc::Retained;
 use objc2::runtime::{NSObjectProtocol, ProtocolObject};
@@ -147,7 +147,14 @@ fn explain(why: &Msg) {
 }
 
 pub fn run() -> Result<(), Msg> {
-    let is_first_run = config::is_first_run();
+    start(config::is_first_run())
+}
+
+pub fn run_with_window() -> Result<(), Msg> {
+    start(true)
+}
+
+fn start(must_show_window: bool) -> Result<(), Msg> {
     let mtm = MainThreadMarker::new()
         .ok_or_else(|| msg!("fora da thread principal", "not on the main thread"))?;
     let app = NSApplication::sharedApplication(mtm);
@@ -155,6 +162,7 @@ pub fn run() -> Result<(), Msg> {
     let interface = Interface {
         changed: Box::new(|| on_the_tray(Tray::refresh)),
         show_window,
+        open_again: || platform::reopen(&["window"]),
     };
     let Some(agent) = Agent::start(interface)? else {
         return Ok(agent::ask(&Cmd::Window).map(|_| ())?);
@@ -165,7 +173,7 @@ pub fn run() -> Result<(), Msg> {
     TRAY.with(|cell| {
         let _ = cell.set(tray);
     });
-    if is_first_run {
+    if must_show_window {
         show_window();
     }
     app.run();

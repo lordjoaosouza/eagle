@@ -22,6 +22,7 @@ pub struct Config {
     pub quality: Quality,
     pub audio: bool,
     pub smart_modifiers: bool,
+    pub look_for_updates: bool,
     pub wake: BTreeMap<String, Vec<NetworkCard>>,
     pub known: BTreeMap<String, Os>,
     pub names: BTreeMap<String, String>,
@@ -36,6 +37,7 @@ impl Default for Config {
             quality: Default::default(),
             audio: true,
             smart_modifiers: true,
+            look_for_updates: true,
             wake: Default::default(),
             known: Default::default(),
             names: Default::default(),
@@ -160,7 +162,7 @@ mod tests {
 
     #[test]
     fn the_file_format_is_stable() {
-        let json = r#"{"share":true,"blocked":["n1"],"allow_users":["ana@x"],"quality":"Auto","audio":true,"smart_modifiers":true,"wake":{"n1":[[[1,2,3,4,5,255],[10,0,0,255]]]},"known":{"n1":"PopOs"},"names":{"n1":"PC"}}"#;
+        let json = r#"{"share":true,"blocked":["n1"],"allow_users":["ana@x"],"quality":"Auto","audio":true,"smart_modifiers":true,"look_for_updates":true,"wake":{"n1":[[[1,2,3,4,5,255],[10,0,0,255]]]},"known":{"n1":"PopOs"},"names":{"n1":"PC"}}"#;
         let c: Config = serde_json::from_str(json).unwrap();
         assert_eq!(c.known["n1"], Os::Pop);
         assert_eq!(c.wake["n1"][0].broadcast, [10, 0, 0, 255]);
@@ -170,7 +172,7 @@ mod tests {
     #[test]
     fn older_files_get_the_defaults() {
         let c: Config = serde_json::from_str(r#"{"blocked":["n1"]}"#).unwrap();
-        assert!(c.share && c.audio && c.smart_modifiers);
+        assert!(c.share && c.audio && c.smart_modifiers && c.look_for_updates);
         assert!(c.blocked.contains("n1"));
     }
 

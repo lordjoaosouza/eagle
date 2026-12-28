@@ -6,11 +6,14 @@ use objc2_core_graphics::{
     CGPreflightScreenCaptureAccess, CGRequestPostEventAccess, CGRequestScreenCaptureAccess,
 };
 use objc2_foundation::NSBundle;
-use std::fmt;
+use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Command;
+use std::{fmt, io};
 
 const PASTEBOARD_ALWAYS_ALLOWED: isize = 2;
+const OPEN_ONCE_CLOSED: &str =
+    r#"while /bin/kill -0 "$0" 2>/dev/null; do sleep 0.1; done; exec /usr/bin/open -n "$@""#;
 
 #[link(name = "ApplicationServices", kind = "framework")]
 unsafe extern "C" {
@@ -80,18 +83,20 @@ pub fn must_reopen() -> bool {
         })
 }
 
-pub fn reopen() -> bool {
-    let Some(app) = app_bundle() else {
-        return false;
-    };
+pub fn reopen(arguments: &[&str]) -> io::Result<()> {
+    let app = app_bundle().ok_or(io::ErrorKind::NotFound)?;
     Command::new("/bin/sh")
-        .args(["-c", "sleep 1; exec /usr/bin/open -n \"$0\""])
+        .args(["-c", OPEN_ONCE_CLOSED])
+        .arg(std::process::id().to_string())
         .arg(app)
-        .spawn()
-        .is_ok()
+        .arg("--args")
+        .args(arguments)
+        .process_group(0)
+        .spawn()?;
+    Ok(())
 }
 
-fn app_bundle() -> Option<PathBuf> {
+pub fn app_bundle() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let app = exe.ancestors().nth(3)?;
     (app.extension()? == "app").then(|| app.to_path_buf())

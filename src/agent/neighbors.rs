@@ -23,7 +23,10 @@ impl Agent {
             if let Ok(status) = tailnet::status() {
                 self.look_around(&status);
             }
-            if self.host.views().is_empty() && platform::must_reopen() && platform::reopen() {
+            if self.host.views().is_empty()
+                && platform::must_reopen()
+                && platform::reopen(&[]).is_ok()
+            {
                 quit();
             }
             self.wait_for_next_look();

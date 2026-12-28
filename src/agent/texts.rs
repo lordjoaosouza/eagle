@@ -1,5 +1,6 @@
-use super::model::{Peer, Snapshot};
+use super::model::{Cmd, Peer, Snapshot};
 use crate::host::SessionView;
+use crate::update::Update;
 use crate::{t, tf};
 
 impl SessionView {
@@ -68,12 +69,72 @@ impl Snapshot {
             n => tf!("Seus computadores, menos {n}", "Your computers, except {n}"),
         }
     }
+
+    pub fn can_update(&self) -> bool {
+        self.update != Update::FromSource
+    }
+
+    pub fn update_text(&self) -> String {
+        match &self.update {
+            Update::FromSource => t!(
+                "Veio do código-fonte, não de um pacote",
+                "Comes from the source, not from a package"
+            )
+            .into(),
+            Update::NotLooked => t!("Ainda não verificada", "Not checked yet").into(),
+            Update::Looking => {
+                t!("Procurando uma versão nova", "Checking for a new version").into()
+            }
+            Update::Newest => t!("É a versão mais recente", "This is the newest version").into(),
+            Update::Available(version) => {
+                tf!("A versão {version} saiu", "Version {version} is out")
+            }
+            Update::Installing(version) => {
+                tf!(
+                    "Instalando a versão {version}",
+                    "Installing version {version}"
+                )
+            }
+            Update::Failed(why) => why.to_string(),
+        }
+    }
+
+    pub fn update_step(&self) -> Option<(&'static str, Cmd)> {
+        match &self.update {
+            Update::FromSource | Update::Looking | Update::Installing(_) => None,
+            Update::Available(_) => Some((t!("Atualizar", "Update"), Cmd::Update)),
+            Update::NotLooked | Update::Newest | Update::Failed(_) => {
+                Some((t!("Procurar", "Check"), Cmd::LookForUpdate))
+            }
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::super::model::samples;
     use super::*;
+
+    #[test]
+    fn an_update_is_offered_once_found() {
+        let step = |update: Update| {
+            let s = Snapshot {
+                update,
+                ..Default::default()
+            };
+            assert!(!s.update_text().is_empty());
+            s.update_step().map(|(_, cmd)| cmd)
+        };
+        let version = || "0.2.0".to_string();
+        assert_eq!(step(Update::Available(version())), Some(Cmd::Update));
+        assert_eq!(step(Update::Newest), Some(Cmd::LookForUpdate));
+        let failed = Update::Failed(crate::msg!("não", "no"));
+        assert_eq!(step(failed), Some(Cmd::LookForUpdate));
+        for busy in [Update::Looking, Update::Installing(version())] {
+            assert_eq!(step(busy), None);
+        }
+        assert_eq!(step(Update::FromSource), None);
+    }
 
     #[test]
     fn in_use_from_either_side() {
