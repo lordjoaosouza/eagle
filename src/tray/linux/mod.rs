@@ -2,7 +2,7 @@ mod menu;
 
 use crate::agent::{Agent, Interface, open_window};
 use crate::i18n::Msg;
-use crate::{config, log, t, ui};
+use crate::{config, log, platform, t, ui};
 use ksni::blocking::{Handle, TrayMethods};
 use menu::Tray;
 use std::sync::Arc;
@@ -33,6 +33,7 @@ pub fn run() -> Result<(), Msg> {
             let _ = notify.send(());
         }),
         show_window,
+        open_again: platform::run_again,
     };
     let Some(agent) = Agent::start(interface)? else {
         return ui::hub::run();

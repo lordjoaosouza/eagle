@@ -72,7 +72,7 @@ On a Mac, they open in Finder.
 | Network | Tailscale, signed in | Tailscale, signed in |
 | To build | Rust 1.95+, Xcode command line tools | Rust 1.95+, `gcc`, `libpipewire-0.3-dev`, `libclang` |
 
-Install Eagle on each computer you want to use. The [releases page](https://github.com/lordjoaosouza/eagle/releases) has a `.dmg` for the Mac and a `.deb` for Ubuntu ([how to install and check them](docs/user-guide.md#ready-made-packages)). The steps below build it from the source.
+Install Eagle on each computer you want to use. The [releases page](https://github.com/lordjoaosouza/eagle/releases) has a `.dmg` for the Mac and a `.deb` for Ubuntu ([how to install and check them](docs/user-guide.md#ready-made-packages)). From then on, Eagle [updates itself](docs/user-guide.md#updating) when you ask. The steps below build it from the source.
 
 ## Install
 
@@ -122,7 +122,7 @@ It brings an app for the Apple Watch, which shows the screen and controls it: po
 
 - Eagle listens **only on this computer's Tailscale addresses**, on TCP port 47110. Nothing is opened to the local network or the internet.
 - Every connection is checked against Tailscale. By default, only untagged devices signed in with your own account get in.
-- Traffic is encrypted end to end by Tailscale's WireGuard. There is no Eagle server, telemetry or automatic update.
+- Traffic is encrypted end to end by Tailscale's WireGuard. There is no Eagle server and no telemetry. Once a day Eagle asks GitHub whether there is a new version, which you can turn off, and it only installs one when you say so.
 
 Someone who gets in has the same power as you sitting at the keyboard, so block the devices that do not need it. Read the [security model](docs/security.md).
 
@@ -134,7 +134,7 @@ Eagle is young (0.1) and used mostly between a Mac and an Ubuntu computer. These
 - On Linux, only GNOME on Wayland is supported. GNOME itself blocks access while the screen is locked, so Eagle keeps it from locking during a session.
 - On a Mac, you cannot type the password on the lock screen from another computer.
 - There is no version for Windows. The iPhone and Apple Watch apps are new and have been tested mostly in Apple's simulators.
-- Both computers must run versions with the same protocol. Update them together.
+- Both computers must run versions with the same protocol. [Update](docs/user-guide.md#updating) them together.
 
 ## License
 

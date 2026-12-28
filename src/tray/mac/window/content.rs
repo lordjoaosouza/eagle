@@ -3,6 +3,7 @@ use super::{MainWindow, SIDE_MARGIN};
 use crate::agent::{Cmd, Link, Peer, Snapshot};
 use crate::platform::Permission;
 use crate::t;
+use crate::update::Update;
 use objc2::rc::Retained;
 use objc2::{DefinedClass, MainThreadOnly};
 use objc2_app_kit::NSView;
@@ -17,6 +18,8 @@ pub enum Act {
     Autostart,
     Access(String),
     ToggleAccess,
+    Update(String),
+    LookForUpdates,
     Rename { id: String, name: String },
 }
 
@@ -81,6 +84,8 @@ impl MainWindow {
         self.add_group(&computers);
         self.add_heading(t!("Este computador", "This computer"));
         self.add_group(&self.this_computer(s));
+        self.add_heading(t!("Atualizações", "Updates"));
+        self.add_group(&self.updates(s));
     }
 
     fn computer(&self, p: &Peer) -> Retained<NSView> {
@@ -185,6 +190,32 @@ impl MainWindow {
                     controls: vec![self.switch(!p.blocked, access)],
                     ..Row::new(&p.name)
                 })
+            }));
+        }
+        rows
+    }
+
+    fn updates(&self, s: &Snapshot) -> Vec<Retained<NSView>> {
+        let step = s.update_step().map(|(label, cmd)| match &s.update {
+            Update::Available(version) => self.main_button(label, Act::Update(version.clone())),
+            _ => self.button(label, Act::Run(cmd)),
+        });
+        let mut rows = vec![self.row(Row {
+            detail: &s.update_text(),
+            controls: step.into_iter().collect(),
+            ..Row::new(&format!("Eagle {}", s.version))
+        })];
+        if s.can_update() {
+            rows.push(self.row(Row {
+                detail: t!(
+                    "Pergunta ao GitHub uma vez por dia",
+                    "Asks GitHub once a day"
+                ),
+                controls: vec![self.switch(s.look_for_updates, Act::LookForUpdates)],
+                ..Row::new(t!(
+                    "Avisar quando sair uma versão nova",
+                    "Tell me about new versions"
+                ))
             }));
         }
         rows

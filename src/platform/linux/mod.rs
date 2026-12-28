@@ -11,6 +11,7 @@ mod network;
 mod permissions;
 mod pods;
 mod power;
+mod update;
 mod virtual_display;
 
 pub use audio::{Player, start_audio};
@@ -27,6 +28,7 @@ pub use permissions::{
     request_permission,
 };
 pub use power::keep_awake;
+pub use update::{install, package};
 pub use virtual_display::{add_virtual, can_virtual, remove_virtual};
 
 pub fn stay_open() -> Result<(), crate::i18n::Msg> {

@@ -1,5 +1,5 @@
 use crate::platform::Permission;
-use std::fmt;
+use std::{fmt, io};
 
 pub fn can_control() -> bool {
     true
@@ -17,8 +17,8 @@ pub fn must_reopen() -> bool {
     false
 }
 
-pub fn reopen() -> bool {
-    false
+pub fn reopen(_: &[&str]) -> io::Result<()> {
+    Err(io::ErrorKind::Unsupported.into())
 }
 
 pub fn request_permission(_: Permission) {}

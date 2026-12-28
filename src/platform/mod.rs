@@ -1,7 +1,10 @@
 use crate::i18n::Msg;
 use crate::proto::{ClipData, Codec, CursorShape, Display, ViewerMsg};
+use crate::{log, msg};
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::os::unix::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 use std::{env, io};
 
 #[cfg(target_os = "linux")]
@@ -64,6 +67,11 @@ pub struct Pixels {
     pub rgba: Vec<u8>,
 }
 
+pub struct Package {
+    pub before: &'static str,
+    pub after: &'static str,
+}
+
 pub fn this_program() -> io::Result<PathBuf> {
     const SUFFIX_OF_A_REPLACED_FILE: &str = " (deleted)";
     let exe = env::current_exe()?;
@@ -71,6 +79,34 @@ pub fn this_program() -> io::Result<PathBuf> {
         .to_str()
         .and_then(|p| p.strip_suffix(SUFFIX_OF_A_REPLACED_FILE));
     Ok(replaced.map(PathBuf::from).unwrap_or(exe))
+}
+
+pub fn run_again() -> io::Result<()> {
+    let arguments = env::args_os().skip(1);
+    Err(Command::new(this_program()?).args(arguments).exec())
+}
+
+fn run(command: &mut Command) -> Result<String, Msg> {
+    let out = command.stdin(Stdio::null()).output()?;
+    if out.status.success() {
+        return Ok(String::from_utf8_lossy(&out.stdout).into_owned());
+    }
+    let why = String::from_utf8_lossy(&out.stderr);
+    log::report(&command.get_program().to_string_lossy(), why.trim());
+    Err(msg!(
+        "A atualização não pôde ser instalada",
+        "The update could not be installed"
+    ))
+}
+
+fn must_be(program: &Path, version: &str) -> Result<(), Msg> {
+    if run(Command::new(program).arg("--version"))?.trim() == version {
+        return Ok(());
+    }
+    Err(msg!(
+        "O pacote não traz a versão {version}",
+        "The package does not have version {version}"
+    ))
 }
 
 fn parse_mac_address(text: &str) -> Option<[u8; 6]> {

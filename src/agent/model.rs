@@ -2,6 +2,7 @@ use crate::host::SessionView;
 use crate::i18n::Msg;
 use crate::platform::Permission;
 use crate::proto::Os;
+use crate::update::Update;
 use crate::{t, tf};
 use serde::{Deserialize, Serialize};
 
@@ -74,6 +75,9 @@ pub struct Snapshot {
     pub peers: Vec<Peer>,
     pub share: bool,
     pub autostart: bool,
+    pub version: String,
+    pub update: Update,
+    pub look_for_updates: bool,
     pub failed: Option<Msg>,
 }
 
@@ -94,6 +98,9 @@ pub enum Cmd {
     Quit,
     Menu(bool),
     Watch,
+    LookForUpdate,
+    LookForUpdates(bool),
+    Update,
 }
 
 impl Cmd {
@@ -145,6 +152,9 @@ pub mod samples {
             peers: vec![peer()],
             share: true,
             autostart: true,
+            version: "0.1.0".into(),
+            update: Update::Available("0.2.0".into()),
+            look_for_updates: true,
             failed: None,
         }
     }
@@ -178,6 +188,9 @@ mod tests {
             (Cmd::Quit, r#""Quit""#),
             (Cmd::Menu(true), r#"{"Menu":true}"#),
             (Cmd::Watch, r#""Watch""#),
+            (Cmd::LookForUpdate, r#""LookForUpdate""#),
+            (Cmd::LookForUpdates(true), r#"{"LookForUpdates":true}"#),
+            (Cmd::Update, r#""Update""#),
         ] {
             assert_eq!(serde_json::to_string(&cmd).unwrap(), json);
             assert_eq!(serde_json::from_str::<Cmd>(json).unwrap(), cmd);
@@ -186,7 +199,7 @@ mod tests {
 
     #[test]
     fn the_snapshot_keeps_its_json() {
-        let json = r#"{"name":"n","os":"Mac","problem":{"pt":"é","en":"e"},"can_capture":true,"can_control":true,"can_clipboard":true,"sessions":[{"id":1,"name":"v","os":"Mac","minutes":2}],"peers":[{"id":"n1","name":"PC","os":"Ubuntu","link":"Ready","direct":true,"ms":3,"viewers":["v"],"viewing":true,"can_wake":true,"known":true,"blocked":false,"mine":true}],"share":true,"autostart":true,"failed":null}"#;
+        let json = r#"{"name":"n","os":"Mac","problem":{"pt":"é","en":"e"},"can_capture":true,"can_control":true,"can_clipboard":true,"sessions":[{"id":1,"name":"v","os":"Mac","minutes":2}],"peers":[{"id":"n1","name":"PC","os":"Ubuntu","link":"Ready","direct":true,"ms":3,"viewers":["v"],"viewing":true,"can_wake":true,"known":true,"blocked":false,"mine":true}],"share":true,"autostart":true,"version":"0.1.0","update":{"Available":"0.2.0"},"look_for_updates":true,"failed":null}"#;
         let snapshot = samples::snapshot();
         assert_eq!(serde_json::to_string(&snapshot).unwrap(), json);
         assert_eq!(serde_json::from_str::<Snapshot>(json).unwrap(), snapshot);

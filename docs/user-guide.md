@@ -67,6 +67,22 @@ tar -xf eagle-*-linux-x86_64.tar.gz && ./eagle-*-linux-x86_64/packaging/linux.sh
 
 It installs for your user only, and turns the extension on by itself.
 
+### Updating
+
+Once a day, Eagle asks GitHub whether there is a new version. When there is one, it says so in its menu and in its window, under **Updates**. Press **Update** there: Eagle downloads the package, checks it, replaces itself and opens again. Nothing is installed without you asking.
+
+- **On a Mac**, screen recording and accessibility have to be [allowed again](#mac-permissions) after each update, in front of the Mac. Until then nobody can see or control it from another computer, so do not update from afar a Mac that you cannot reach.
+- **On Ubuntu with the `.deb`**, the system asks for your password.
+- **On Linux**, whoever is connected is cut off for a few seconds and comes back alone. Changes in the menu of GNOME's top bar show up after the next login.
+
+To look right away, press **Check**, or run `eagle update`, which also installs what it finds. It works with `eagle serve` too. To stop the daily question, turn off **Tell me about new versions**.
+
+Other computers do not have to be on the same version, only on the same protocol, which the [changelog](../CHANGELOG.md) tells. When it changes, update all of them.
+
+A copy that you [built from the source](../README.md#install) and installed with the script is replaced by the ready-made package. If you signed it with your own certificate, build the new version instead, to keep the permissions. The iPhone and Apple Watch apps are updated [from the source](../mobile/README.md#building).
+
+Version 0.1.0 does not have this yet: install the next one by hand.
+
 ### Checking a download
 
 Download `SHA256SUMS` from the same page into the same folder. On a Mac:
@@ -201,6 +217,7 @@ Messages that come from the other computer appear in the language of whoever rea
 | `eagle list` | `lista` | Shows the computers and who is connected |
 | `eagle files <computer>` | `arquivos` | Opens its files in the file manager |
 | `eagle send <computer> <files>` | `enviar` | Copies to its Downloads folder |
+| `eagle update` | `atualizar` | Installs the newest version and opens Eagle again |
 | `eagle serve` | `servir` | Shares without a tray icon |
 | `eagle measure <computer> <seconds>` | `medir` | Prints frame rate, bandwidth and delay |
 
@@ -218,6 +235,7 @@ Both forms work in any language. `<computer>` is the name Tailscale gives it, or
 | `quality` | `"Auto"` | `"Auto"`, `"Max"` or `"Saver"` |
 | `audio` | `true` | Play the other computer's sound |
 | `smart_modifiers` | `true` | Swap Command and Ctrl between a Mac and a PC |
+| `look_for_updates` | `true` | Ask GitHub once a day whether there is a new version |
 | `names` | `{}` | Names chosen here for other computers, by Tailscale node id |
 
 Eagle fills in `wake` and `known` by itself.

@@ -142,7 +142,7 @@ pre { font: 12px/1.62 "JetBrains Mono", Menlo, monospace; padding: 12px 16px; co
   <div class="win mac" style="right:44px;bottom:40px;width:430px" data-hub="mac"></div>
 </div>
 
-<div class="shot sky" id="mac-window" style="width:900px;height:618px"><div class="win mac" style="left:220px;top:40px;width:460px" data-hub="mac full"></div></div>
+<div class="shot sky" id="mac-window" style="width:900px;height:774px"><div class="win mac" style="left:220px;top:40px;width:460px" data-hub="mac full"></div></div>
 
 <div class="shot sky" id="mac-menu" style="width:640px;height:300px">
   <div class="menubar"><b style="font-size:15px"></b><span style="margin-left:auto" class="lit"><img src="../../assets/tray-on.png" style="height:18px"></span><svg class="i"><use href="#wifi"/></svg><i class="batt"></i><span>Tue 14 Oct&nbsp; 9:41</span></div>
@@ -230,7 +230,7 @@ const fromUbuntu = {
   sessions: [{ os: 'apple', name: 'studio-mac', minutes: 12 }],
 }
 
-function hub(s, full) {
+function hub(s, full, tall) {
   const row = p => `<div class="row ${p.off ? 'off' : ''}"><span class="os">${logo(p.os)}${p.viewing ? '<i></i>' : ''}</span>
     <div class="t"><span>${p.name}</span><small class="${p.viewing ? 'gold' : ''}">${p.status}</small></div>
     <span class="tool">${ic('pencil')}</span>${p.off ? '<span class="btn">Wake</span>' : `<span class="tool">${ic('folder')}</span><span class="btn ${p.viewing ? '' : 'main'}">${p.viewing ? 'Open another' : 'Connect'}</span>`}</div>`
@@ -240,12 +240,14 @@ function hub(s, full) {
     <h4>This computer</h4><div class="group">${s.sessions.map(session).join('')}
     <div class="row"><div class="t">Allow connections<small>Shows up as ${s.me} on your other computers</small></div><i class="sw"></i></div>
     <div class="row"><div class="t">Open at login<small>Stays available without you opening it</small></div><i class="sw"></i></div>
-    ${full ? '<div class="row"><div class="t">Who can connect<small>All your computers, and nobody else</small></div><span class="btn">Choose</span></div>' : ''}</div></div>`
+    ${full ? '<div class="row"><div class="t">Who can connect<small>All your computers, and nobody else</small></div><span class="btn">Choose</span></div>' : ''}</div>
+    ${tall ? `<h4>Updates</h4><div class="group"><div class="row"><div class="t">Eagle 0.1.0<small>This is the newest version</small></div><span class="btn">Check</span></div>
+    <div class="row"><div class="t">Tell me about new versions<small>Asks GitHub once a day</small></div><i class="sw"></i></div></div>` : ''}</div>`
 }
 document.querySelectorAll('[data-hub]').forEach(e => {
   const [kind, full] = e.dataset.hub.split(' ')
   e.innerHTML = kind == 'mac'
-    ? `<div style="padding:18px 18px 8px"><div class="lights"><i></i><i></i><i></i></div></div>${hub(fromMac, full)}`
+    ? `<div style="padding:18px 18px 8px"><div class="lights"><i></i><i></i><i></i></div></div>${hub(fromMac, full, full)}`
     : `<header>Eagle<em><i>–</i><i>□</i><i>×</i></em></header>${hub(fromUbuntu, true)}`
 })
 

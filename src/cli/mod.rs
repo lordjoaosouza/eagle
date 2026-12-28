@@ -18,6 +18,7 @@ pub fn run(args: &[&str]) -> Result<(), Msg> {
         ["files" | "arquivos", who] => commands::files(who),
         ["send" | "enviar", who, ref files @ ..] if !files.is_empty() => commands::send(who, files),
         ["serve" | "servir"] => commands::serve(),
+        ["update" | "atualizar"] => commands::update(),
         ["permissions"] => {
             println!("{}", PermissionReport::current());
             Ok(())

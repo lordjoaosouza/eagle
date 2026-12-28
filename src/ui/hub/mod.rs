@@ -1,6 +1,7 @@
 mod computers;
 mod link;
 mod this_computer;
+mod updates;
 mod widgets;
 
 use super::icons::{self, square};
@@ -75,6 +76,8 @@ impl Hub {
             let mut commands = computers::show(ui, s, &mut self.renaming);
             ui.add_space(26.0);
             commands.extend(this_computer::show(ui, s, &mut self.is_choosing_access));
+            ui.add_space(26.0);
+            commands.extend(updates::show(ui, s));
             ui.add_space(18.0);
             commands
         });

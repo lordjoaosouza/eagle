@@ -13,6 +13,7 @@ mod network;
 mod permissions;
 mod power;
 mod screen_capture;
+mod update;
 mod virtual_display;
 
 pub use audio::{Player, start_audio};
@@ -29,6 +30,7 @@ pub use permissions::{
     request_permission,
 };
 pub use power::keep_awake;
+pub use update::{install, package};
 pub use virtual_display::{add_virtual, can_virtual, remove_virtual};
 
 use crate::i18n::Msg;

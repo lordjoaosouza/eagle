@@ -2,6 +2,7 @@ use super::model::{Cmd, Link, Peer, Snapshot};
 use crate::host::SessionView;
 use crate::logos;
 use crate::proto::Os;
+use crate::update::Update;
 use crate::{t, tf};
 use serde::{Serialize, Serializer};
 
@@ -74,6 +75,15 @@ impl From<&Snapshot> for Menu {
                 Cmd::Share(!s.share),
             )
         }));
+        if let Update::Available(version) = &s.update {
+            items.push(Item::Action(Action::new(
+                tf!(
+                    "Atualizar para a versão {version}…",
+                    "Update to version {version}…"
+                ),
+                Cmd::Window,
+            )));
+        }
         items.push(Item::Action(Action::new(
             t!("Abrir o Eagle…", "Open Eagle…"),
             Cmd::Window,
@@ -181,6 +191,7 @@ mod tests {
                 action(json!("apple"), false, true, json!({"Kick": 1})),
                 line,
                 action(Value::Null, true, true, json!({"Share": false})),
+                action(Value::Null, false, true, json!("Window")),
                 action(Value::Null, false, true, json!("Window")),
                 line,
                 action(Value::Null, false, true, json!("Quit")),

@@ -81,6 +81,7 @@ Eagle allows one copy per settings folder. Use another folder to run a second on
 | `EAGLE_LANG` | `en` or `pt`, instead of the system's language |
 | `EAGLE_ALLOW_SELF` | Accepts connections from this same computer. For tests only |
 | `EAGLE_PASTEBOARD` | On a Mac, another clipboard instead of the real one |
+| `EAGLE_RELEASES` | Another address to look for updates, instead of the project's releases on GitHub |
 
 ```bash
 EAGLE_HOME=/tmp/eagle-dev cargo run --profile quick -- window
@@ -95,6 +96,25 @@ dbus-run-session -- gnome-shell --headless --no-x11 --virtual-monitor 1280x800
 ```
 
 Give it its own `HOME`, `XDG_RUNTIME_DIR`, `XDG_CONFIG_HOME` and `XDG_DATA_HOME`, and start `pipewire` and `wireplumber` inside, so that nothing reaches your settings or your speakers. With `EAGLE_ALLOW_SELF=1`, `eagle serve` and `eagle script` can both run there.
+
+## Try an update
+
+Only a copy that came from a package updates itself, so `cargo run` says that it comes from the source. To try one without publishing anything, make the packages of a higher version, put them where GitHub would have them, and point an installed copy there:
+
+```
+site/latest/download/SHA256SUMS
+site/download/v9.9.9/Eagle-9.9.9-macos-arm64.dmg
+```
+
+```bash
+python3 -m http.server --directory site 8000
+```
+
+```bash
+EAGLE_RELEASES=http://127.0.0.1:8000 EAGLE_HOME=/tmp/eagle-dev /tmp/Eagle.app/Contents/MacOS/eagle
+```
+
+`eagle update` with the same variables then goes through all of it. On Linux, the copy has to be at `~/.local/bin/eagle` or `/usr/bin/eagle`; give it another `HOME`, or a container.
 
 ## GNOME Shell extension
 

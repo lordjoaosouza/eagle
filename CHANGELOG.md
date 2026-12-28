@@ -6,6 +6,14 @@ Each version names its protocol. Computers and phones only talk to others with t
 
 ## [Unreleased]
 
+### Added
+
+- Updates from Eagle itself: it says when there is a new version, and downloads, checks and installs it when asked. Also as `eagle update`. Whoever has 0.1.0 still needs to install the next version by hand.
+
+### Changed
+
+- On a Mac, `eagle window` shows the window also when Eagle was closed.
+
 ## [0.1.0] - 2026-12-28
 
 First release. Protocol 4.

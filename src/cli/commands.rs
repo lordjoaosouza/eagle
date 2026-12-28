@@ -2,11 +2,15 @@ use crate::agent::{self, Agent, Cmd, Interface, Snapshot};
 use crate::client::{self, Connection, Phase};
 use crate::i18n::Msg;
 use crate::proto::Dest;
+use crate::update::Update;
 use crate::{computers, config, msg, platform, t, tailnet, tf, tray, ui};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
+
+const LOOK_AT_THE_UPDATE_EVERY: Duration = Duration::from_millis(500);
+const TIME_TO_OPEN_AGAIN: Duration = Duration::from_secs(30);
 
 fn ask(cmd: &Cmd) -> Result<Snapshot, Msg> {
     let answer = agent::ask(cmd).map_err(|e| match e.kind() {
@@ -26,7 +30,7 @@ fn ask(cmd: &Cmd) -> Result<Snapshot, Msg> {
 pub fn window() -> Result<(), Msg> {
     match agent::ask(&Cmd::Window) {
         Ok(_) => Ok(()),
-        Err(_) => tray::run(),
+        Err(_) => tray::run_with_window(),
     }
 }
 
@@ -92,6 +96,7 @@ pub fn serve() -> Result<(), Msg> {
     let interface = Interface {
         changed: Box::new(|| {}),
         show_window: tray::show_window,
+        open_again: platform::run_again,
     };
     let Some(_agent) = Agent::start(interface)? else {
         return Err(msg!(
@@ -100,6 +105,49 @@ pub fn serve() -> Result<(), Msg> {
         ));
     };
     platform::stay_open()
+}
+
+pub fn update() -> Result<(), Msg> {
+    let mut s = ask(&Cmd::LookForUpdate)?;
+    while s.update == Update::Looking {
+        thread::sleep(LOOK_AT_THE_UPDATE_EVERY);
+        s = ask(&Cmd::State)?;
+    }
+    if let Update::Failed(why) = s.update {
+        return Err(why);
+    }
+    println!("Eagle {}: {}", s.version, s.update_text());
+    if !matches!(s.update, Update::Available(_)) {
+        return Ok(());
+    }
+    println!("{}", ask(&Cmd::Update)?.update_text());
+    wait_for_the_new_version(&s.version)
+}
+
+fn wait_for_the_new_version(old: &str) -> Result<(), Msg> {
+    let mut last_answer = Instant::now();
+    loop {
+        thread::sleep(LOOK_AT_THE_UPDATE_EVERY);
+        match agent::ask(&Cmd::State) {
+            Ok(s) if s.version != old => {
+                println!("{}", tf!("Eagle {} aberto", "Eagle {} is open", s.version));
+                return Ok(());
+            }
+            Ok(s) => {
+                if let Update::Failed(why) = s.update {
+                    return Err(why);
+                }
+                last_answer = Instant::now();
+            }
+            Err(_) if last_answer.elapsed() > TIME_TO_OPEN_AGAIN => {
+                return Err(msg!(
+                    "O Eagle foi atualizado, mas não abriu de novo. Abra o aplicativo.",
+                    "Eagle was updated, but did not open again. Open the app."
+                ));
+            }
+            Err(_) => {}
+        }
+    }
 }
 
 pub fn measure(who: &str, seconds: u64) -> Result<(), Msg> {
