@@ -6,6 +6,10 @@ Each version names its protocol. Computers and phones only talk to others with t
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
+Protocol 4.
+
 ### Changed
 
 - The window opens with the size of what it shows, on the Mac and on Linux, and follows it when something appears or goes away. That is also the smallest it can be. A window made larger by hand stays that way.
@@ -48,6 +52,7 @@ First release. Protocol 4.
 - iPhone app with screen, touch, keyboard, sound and files, and an Apple Watch app that goes through it.
 - Interface in English and Portuguese.
 
-[Unreleased]: https://github.com/lordjoaosouza/eagle/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/lordjoaosouza/eagle/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/lordjoaosouza/eagle/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/lordjoaosouza/eagle/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/lordjoaosouza/eagle/releases/tag/v0.1.0
