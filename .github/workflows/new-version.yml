@@ -1,0 +1,51 @@
+name: New version
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Leave empty for the changelog to decide
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: new-version
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Prepare
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Write the version and its changelog entry
+        env:
+          VERSION: ${{ inputs.version }}
+        run: scripts/version.py release ${VERSION:+"$VERSION"}
+      - name: Send it to a branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(scripts/version.py)
+          branch="release/$version"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$branch"
+          git commit --all --message "chore: release $version"
+          gh auth setup-git
+          git push origin "$branch"
+          {
+            echo "## Eagle $version"
+            echo
+            echo "[Open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1). Merging it publishes the version."
+            echo
+            scripts/version.py notes
+          } >>"$GITHUB_STEP_SUMMARY"
