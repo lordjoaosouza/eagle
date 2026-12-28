@@ -97,7 +97,13 @@ The *Sign the package of the Mac* job needs these secrets in the `release` envir
 
 5. Keep the `.p12`, its password and the `.p8` in a password manager, and delete the files.
 
-In the settings of the environment, allow only tags like `v*.*.*`, so that no other branch reaches the secrets.
+In the settings of the environment, allow only the `main` branch and tags like `v*.*.*`, so that no other branch reaches the secrets.
+
+To see that the certificate and the key work without publishing, start the workflow by hand. It builds, signs and has Apple check the package, and stops there:
+
+```bash
+gh workflow run release.yml --ref main
+```
 
 **Always sign with the same team.** Installed copies refuse a version signed by another one, and only a new installation by hand gets them out of it. A renewed certificate of the same team is accepted. If the private key leaks, revoke the certificate with Apple.
 
