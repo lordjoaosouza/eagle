@@ -16,26 +16,20 @@ So copies that differ only in the last number always work together. The changelo
 
 ## Steps
 
-1. Write the new number everywhere:
+1. Run `scripts/check.sh` on a Mac and on Linux. Try a session in each direction, since the tests do not open one.
+2. Start [New version](../.github/workflows/new-version.yml), on the *Actions* page or here:
 
    ```bash
-   scripts/version.py set 0.2.0
+   gh workflow run new-version.yml
    ```
 
-2. In [`CHANGELOG.md`](../CHANGELOG.md), move what is under *Unreleased* to an entry with the version and the date, say its protocol, and update the links at the end.
-3. Run `scripts/check.sh` on a Mac and on Linux. Try a session in each direction, since the tests do not open one.
-4. Commit as `chore: release 0.2.0`, get it into `main`, and wait for the *Quality gate*.
-5. Tag that commit and push the tag:
+   It takes what is under *Unreleased* in [`CHANGELOG.md`](../CHANGELOG.md), chooses the number by the table above, writes it everywhere and sends the result to a branch. Only fixes make a patch, and anything else under *Unreleased* makes a minor. To choose the number yourself, add `--field version=1.0.0`.
+3. Open the pull request with the link in the summary of that run, and read the changelog entry, which becomes the notes of the release.
+4. Merge it once the *Quality gate* passes. **The merge is what publishes.**
 
-   ```bash
-   git tag --annotate v0.2.0 --message "Eagle 0.2.0"
-   ```
+The [Release](../.github/workflows/release.yml) workflow takes over when `main` gets a version without a tag. It runs every check again, builds the packages, installs and runs each one, signs the Mac's, and uploads them to a draft with the changelog entry as the notes. Then it downloads them back, compares them with `SHA256SUMS`, and only opens the release to everyone if they match. The tag is made at that moment, on the commit that was built.
 
-   ```bash
-   git push origin v0.2.0
-   ```
-
-The [Release](../.github/workflows/release.yml) workflow takes over: it runs every check again, stops if the tag and the files disagree, builds the packages, installs and runs each one, signs the Mac's, and uploads them to a draft with the changelog entry as the notes. Then it downloads them back, compares them with `SHA256SUMS`, and only opens the release to everyone if they match.
+`scripts/version.py release` does the same as *New version* on this computer, without sending anything.
 
 ## What comes out
 
@@ -97,7 +91,7 @@ The *Sign the package of the Mac* job needs these secrets in the `release` envir
 
 5. Keep the `.p12`, its password and the `.p8` in a password manager, and delete the files.
 
-In the settings of the environment, allow only the `main` branch and tags like `v*.*.*`, so that no other branch reaches the secrets.
+In the settings of the environment, allow only the `main` branch, so that no other one reaches the secrets.
 
 To see that the certificate and the key work without publishing, start the workflow by hand. It builds, signs and has Apple check the package, and stops there:
 
@@ -109,4 +103,4 @@ gh workflow run release.yml --ref main
 
 ## When something goes wrong
 
-A failed release publishes nothing: the draft only becomes public with all the files in it. Fix the problem, delete the tag and the draft if there is one, and tag again. Once published, a version is never replaced; the fix goes out as the next one.
+A failed release publishes nothing: the draft only becomes public with all the files in it, and there is no tag until then. Delete the draft if there is one. If the problem was outside the code, such as a password, run the failed workflow again. If it was in the code, fix it in `main` and start the release from there with a new version. Once published, a version is never replaced; the fix goes out as the next one.

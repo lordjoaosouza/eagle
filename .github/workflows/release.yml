@@ -2,7 +2,8 @@ name: Release
 
 on:
   push:
-    tags: ["v*.*.*"]
+    branches: [main]
+    paths: [Cargo.toml]
   workflow_dispatch:
 
 permissions: {}
@@ -12,8 +13,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      must_build: ${{ steps.version.outputs.must_build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: See whether this version was already released
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          tag="v$(scripts/version.py)"
+          released=$(git ls-remote origin "refs/tags/$tag")
+          must_build=false
+          if [[ -z "$released" || "$EVENT" == workflow_dispatch ]]; then
+            must_build=true
+          fi
+          printf 'tag=%s\nmust_build=%s\n' "$tag" "$must_build" | tee -a "$GITHUB_OUTPUT"
+
   check:
     name: Checks
+    needs: version
+    if: needs.version.outputs.must_build == 'true'
     uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository]
     permissions:
       contents: read
@@ -34,11 +63,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The tag names the version in the files
-        if: github.event_name == 'push'
-        env:
-          TAG: ${{ github.ref_name }}
-        run: scripts/version.py check --tag "$TAG"
       - name: Install the libraries of Linux
         if: runner.os == 'Linux'
         run: |
@@ -125,7 +149,7 @@ jobs:
   publish:
     name: Publish
     if: github.event_name == 'push'
-    needs: [package, sign]
+    needs: [version, package, sign]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: release
@@ -155,14 +179,14 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           scripts/version.py notes > notes.md
-          gh release create "$TAG" --verify-tag --draft --title "Eagle $TAG" --notes-file notes.md dist/*
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "Eagle $TAG" --notes-file notes.md dist/*
       - name: What people will download matches its checksums
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           gh release download "$TAG" --dir published
           diff <(ls dist) <(ls published)
@@ -171,5 +195,5 @@ jobs:
       - name: Open the release to everyone
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: gh release edit "$TAG" --draft=false

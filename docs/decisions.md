@@ -119,6 +119,12 @@ The source has no explanatory comments: names and types say what the code does. 
 - **The menu leads to the window instead of updating.** A menu closes when clicked and has nowhere to show progress or a failure.
 - **TLS comes inside the program, and the certificates from the system.** `curl` does not come with every Linux. `rustls` with `aws-lc-rs` is its authors' choice; `ring`, half the size, is marked as obsolete there.
 
+## Releases
+
+- **Merging the version publishes it.** There is no tag to push afterwards, and forget, or push on another commit. The tag appears together with the release, so a version without one was never published.
+- **The changelog chooses the number.** Whoever writes the entry already says whether it is a fix or something new.
+- **A person opens the pull request of a version**, with a link that the workflow leaves ready. One opened by GitHub Actions would need a permission for the whole repository, and its checks would wait for approval anyway.
+
 ## GNOME Shell extension
 
 - **It wraps GIO's asynchronous calls itself** instead of using `Gio._promisify`, which changes objects shared with the Shell and every other extension. The Shell already does it to `read_line_async`, with another ending.
