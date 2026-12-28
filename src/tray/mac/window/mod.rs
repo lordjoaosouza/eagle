@@ -4,6 +4,7 @@ mod layout;
 
 use super::run_command;
 use crate::agent::{Agent, Cmd, Peer, Snapshot};
+use crate::platform;
 use crate::ui::appkit::{bring_to_front, ns};
 use crate::{t, tf};
 use content::Act;
@@ -237,14 +238,24 @@ fn agrees_to_update(mtm: MainThreadMarker, version: &str) -> bool {
         "Atualizar para o Eagle {version}?",
         "Update to Eagle {version}?"
     )));
-    alert.setInformativeText(&ns(t!(
-        "O Eagle fecha e abre de novo sozinho. Depois, o macOS pede outra vez a gravação de tela e a acessibilidade, que só dá para liberar na frente deste Mac. Até lá, os outros computadores não veem nem controlam esta tela.",
-        "Eagle closes and opens again by itself. Then macOS asks again for screen recording and accessibility, which can only be allowed in front of this Mac. Until then, the other computers cannot see or control this screen."
-    )));
+    alert.setInformativeText(&ns(what_an_update_does()));
     alert.addButtonWithTitle(&ns(t!("Atualizar", "Update")));
     alert.addButtonWithTitle(&ns(t!("Cancelar", "Cancel")));
     bring_to_front(mtm);
     alert.runModal() == NSAlertFirstButtonReturn
+}
+
+fn what_an_update_does() -> &'static str {
+    if platform::update_keeps_permissions() {
+        return t!(
+            "O Eagle fecha e abre de novo sozinho. Quem estiver conectado a este Mac cai por alguns segundos.",
+            "Eagle closes and opens again by itself. Whoever is connected to this Mac is cut off for a few seconds."
+        );
+    }
+    t!(
+        "O Eagle fecha e abre de novo sozinho. Depois, o macOS pede outra vez a gravação de tela e a acessibilidade, que só dá para liberar na frente deste Mac. Até lá, os outros computadores não veem nem controlam esta tela.",
+        "Eagle closes and opens again by itself. Then macOS asks again for screen recording and accessibility, which can only be allowed in front of this Mac. Until then, the other computers cannot see or control this screen."
+    )
 }
 
 fn ask_name(mtm: MainThreadMarker, now: &str) -> Option<String> {

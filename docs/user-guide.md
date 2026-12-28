@@ -43,7 +43,7 @@ The icon's menu lists your computers with the state of each at the right, who is
 
 Each [release](https://github.com/lordjoaosouza/eagle/releases) has a `.dmg` for Macs with Apple silicon, and a `.deb` and a `.tar.gz` for 64-bit PCs with Linux. For anything else, [build it from the source](../README.md#install).
 
-**On a Mac**, open the `.dmg` and drag Eagle to Applications. It is not signed with an Apple developer certificate, so macOS refuses to open it at first: try once, then go to **System Settings → Privacy & Security** and press **Open Anyway**.
+**On a Mac**, open the `.dmg` and drag Eagle to Applications. It is signed with an Apple developer certificate and checked by Apple, so macOS only asks once whether to open it. Version 0.1.0 was not: there, try once, then go to **System Settings → Privacy & Security** and press **Open Anyway**.
 
 **On Ubuntu 24.04 or newer**, install the `.deb`, which brings what Eagle needs:
 
@@ -71,7 +71,7 @@ It installs for your user only, and turns the extension on by itself.
 
 Once a day, Eagle asks GitHub whether there is a new version. When there is one, it says so in its menu and in its window, under **Updates**. Press **Update** there: Eagle downloads the package, checks it, replaces itself and opens again. Nothing is installed without you asking.
 
-- **On a Mac**, screen recording and accessibility have to be [allowed again](#mac-permissions) after each update, in front of the Mac. Until then nobody can see or control it from another computer, so do not update from afar a Mac that you cannot reach.
+- **On a Mac**, screen recording and accessibility stay allowed. Coming from version 0.1.0, or from a copy that you built, they have to be [allowed once more](#mac-permissions), in front of the Mac. Until then nobody can see or control it from another computer, so do not make that change from afar on a Mac that you cannot reach.
 - **On Ubuntu with the `.deb`**, the system asks for your password.
 - **On Linux**, whoever is connected is cut off for a few seconds and comes back alone. Changes in the menu of GNOME's top bar show up after the next login.
 
@@ -79,7 +79,7 @@ To look right away, press **Check**, or run `eagle update`, which also installs 
 
 Other computers do not have to be on the same version, only on the same protocol, which the [changelog](../CHANGELOG.md) tells. When it changes, update all of them.
 
-A copy that you [built from the source](../README.md#install) and installed with the script is replaced by the ready-made package. If you signed it with your own certificate, build the new version instead, to keep the permissions. The iPhone and Apple Watch apps are updated [from the source](../mobile/README.md#building).
+A copy that you [built from the source](../README.md#install) and installed with the script is replaced by the ready-made package. If you signed it with your own certificate, Eagle refuses the package, because the signature is not yours: build the new version instead. The iPhone and Apple Watch apps are updated [from the source](../mobile/README.md#building).
 
 Version 0.1.0 does not have this yet: install the next one by hand.
 
@@ -114,9 +114,9 @@ macOS asks for each of these separately. Use the **Allow** buttons in Eagle's wi
 | Paste from other apps | macOS asks on every copy |
 | Local network | Finder shows a plain icon for Eagle, and **Wake** does not work |
 
-macOS ties these permissions to the app's signature. Builds without a developer certificate get a new signature each time, so you need to allow them again after every update. Use Eagle's **Allow** button rather than the switch in System Settings: an entry left by an earlier build looks switched on but has no effect, and the button clears it first.
+macOS ties these permissions to who signed the app. The ready-made packages after 0.1.0 all have the same signature, so what you allow stays allowed after an update. A copy that you build without a certificate gets a new signature each time, and you need to allow them again after every build. Use Eagle's **Allow** button rather than the switch in System Settings: an entry left by an earlier build looks switched on but has no effect, and the button clears it first.
 
-If you have a certificate, sign with it to keep the permissions:
+If you have a certificate, sign your copy with it to keep the permissions:
 
 ```bash
 SIGN_IDENTITY="Apple Development: you@example.com" ./packaging/mac.sh --install

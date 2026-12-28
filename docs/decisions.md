@@ -69,7 +69,7 @@ The source has no explanatory comments: names and types say what the code does. 
 
 ## macOS
 
-- **Permissions are asked again after an update.** macOS ties them to the build's signature, and an entry left by an earlier build stays switched on without effect. Clearing Eagle's own entry makes macOS ask for the current one.
+- **Permissions follow the signature.** With a developer certificate, macOS remembers who signed the app, and an update keeps them. Without one it remembers that exact build, so the next one has to ask again, and the entry left behind stays switched on without effect. Clearing Eagle's own entry makes macOS ask for the current one.
 - **A new process checks the permissions.** macOS answers a running program from memory, so a permission given later goes unnoticed. When the new answer is better, the app reopens.
 - **The virtual display uses private CoreGraphics classes**, found by asking macOS itself which methods they have. There is no public interface for it, so Eagle only offers it when all the classes are there.
 - **The size of a virtual display is limited on the Mac that makes it**, because whoever connects chooses it and WindowServer does not check: on macOS 27, asking for 16384 × 8640 ended the session of the person using the Mac. The largest is 6016 × 3384, the resolution of Apple's Pro Display XDR, and the smallest is 1024 × 640 points, the smallest that macOS offers for the screen of a 13-inch MacBook Air.
@@ -105,14 +105,17 @@ The source has no explanatory comments: names and types say what the code does. 
 
 ## Updates
 
-- **Eagle says when there is a new version and never installs it by itself.** An update closes the sessions and, on a Mac, takes away the permissions, so the moment is the person's choice.
+- **Eagle says when there is a new version and never installs it by itself.** An update closes the sessions and, on a Mac without a signed copy, takes away the permissions, so the moment is the person's choice.
 - **`SHA256SUMS` is all it asks for.** The names in it say the version and the lines say the checksums, so both always come from the same release. GitHub's API would tell the same, with a limit of 60 questions per hour for each address.
 - **The package is the same one people download.** There is no second format to build, test and sign. On Linux, the script inside the `.tar.gz` installs it as it did the first time, so the icon and the extension are updated too.
 - **The new program is opened once before replacing the old one.** `--version` fails if the system is too old for it or the signature is broken, while the old one is still in place.
+- **On a Mac, the new version has to satisfy the signature of the old one.** The question is the one macOS itself asks before keeping a permission, so an accepted update never loses them. It comes before opening the new program. A copy without a certificate accepts any signature, which is how it becomes a signed one.
+- **The certificate is far from the build.** One job compiles, with the code of every dependency running, and never sees a secret. Another one takes the finished app, signs it and sends it to Apple.
+- **A release without the certificate fails.** An unsigned version would be refused by every signed copy, and would take the permissions from the others.
 - **On a Mac, the two apps change places in one step** (`renamex_np` with `RENAME_SWAP`). There is no moment without an app, and a failure leaves the old one.
 - **On Linux, the agent becomes the new program** (`exec`) instead of opening another. It keeps its process number, so systemd and whoever else started it notice nothing.
 - **On a Mac, the app opens again only after the old process is gone.** Two agents do not run at once: a new one that found the old one still closing disks would give up. The shell that waits has a process group of its own, because launchd ends the whole group of an app opened at login.
-- **The window shows up after an update on a Mac**, since that is where the permissions are given again.
+- **The window shows up after an update on a Mac**, since that is where permissions that were lost are given again.
 - **The menu leads to the window instead of updating.** A menu closes when clicked and has nowhere to show progress or a failure.
 - **TLS comes inside the program, and the certificates from the system.** `curl` does not come with every Linux. `rustls` with `aws-lc-rs` is its authors' choice; `ring`, half the size, is marked as obsolete there.
 

@@ -12,6 +12,7 @@ Each version names its protocol. Computers and phones only talk to others with t
 
 ### Changed
 
+- The Mac app is signed with an Apple developer certificate and checked by Apple. macOS opens it without a warning and keeps its permissions after an update. Coming from 0.1.0, they have to be allowed once more.
 - On a Mac, `eagle window` shows the window also when Eagle was closed.
 
 ## [0.1.0] - 2026-12-28

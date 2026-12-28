@@ -75,7 +75,9 @@ Eagle never installs anything by itself. What it does:
 - **When you press Update**, it downloads the package of that release and compares it with the SHA-256 in the list. Anything different is thrown away. Then it opens the new version once, to see that it works on this computer, before putting it in place of the old one.
 - **On Ubuntu with the `.deb`**, the system asks for your password, because the package is installed for everyone. Eagle never sees it.
 
-The list and the package come from the same place, so this protects against a broken download or a connection somebody tampered with, and not against somebody who takes over the project's GitHub account. It is the same trust as downloading from the releases page. To check the origin too, use [GitHub's signed statement](user-guide.md#checking-a-download).
+- **On a Mac**, a copy signed with a developer certificate only accepts a version with the same signature, and does not even open one without it.
+
+The list and the package come from the same place, so the checksum protects against a broken download or a connection somebody tampered with, and not against somebody who swaps both. On a Mac, the signature stops that swap too. Neither stops somebody who takes over the project's GitHub account, because releases are signed there: only the job that signs reaches the certificate, and it builds nothing, but whoever controls the account can start it. On Linux it is the same trust as downloading from the releases page. To check which commit and workflow made a file, use [GitHub's signed statement](user-guide.md#checking-a-download).
 
 ## What this does not cover
 

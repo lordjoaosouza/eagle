@@ -114,7 +114,7 @@ python3 -m http.server --directory site 8000
 EAGLE_RELEASES=http://127.0.0.1:8000 EAGLE_HOME=/tmp/eagle-dev /tmp/Eagle.app/Contents/MacOS/eagle
 ```
 
-`eagle update` with the same variables then goes through all of it. On Linux, the copy has to be at `~/.local/bin/eagle` or `/usr/bin/eagle`; give it another `HOME`, or a container.
+`eagle update` with the same variables then goes through all of it. On a Mac, a copy signed with a certificate only accepts another one signed with it; `SIGN_IDENTITY` in `packaging/mac.sh` signs both. On Linux, the copy has to be at `~/.local/bin/eagle` or `/usr/bin/eagle`; give it another `HOME`, or a container.
 
 ## GNOME Shell extension
 

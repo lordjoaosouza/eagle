@@ -35,7 +35,7 @@ So copies that differ only in the last number always work together. The changelo
    git push origin v0.2.0
    ```
 
-The [Release](../.github/workflows/release.yml) workflow takes over: it runs every check again, stops if the tag and the files disagree, builds the packages, installs and runs each one, and uploads them to a draft with the changelog entry as the notes. Then it downloads them back, compares them with `SHA256SUMS`, and only opens the release to everyone if they match.
+The [Release](../.github/workflows/release.yml) workflow takes over: it runs every check again, stops if the tag and the files disagree, builds the packages, installs and runs each one, signs the Mac's, and uploads them to a draft with the changelog entry as the notes. Then it downloads them back, compares them with `SHA256SUMS`, and only opens the release to everyone if they match.
 
 ## What comes out
 
@@ -54,7 +54,52 @@ In a public repository, each file also gets a statement signed by GitHub that sa
 gh attestation verify Eagle-0.2.0-macos-arm64.dmg --repo lordjoaosouza/eagle
 ```
 
-The app for the Mac is signed without an Apple developer certificate, so macOS asks for confirmation the first time and for the permissions after each update. The iPhone and Apple Watch apps are not part of the release: they are installed [from the source](../mobile/README.md#building).
+The iPhone and Apple Watch apps are not part of the release: they are installed [from the source](../mobile/README.md#building).
+
+## Signing the Mac app
+
+The app is signed with a *Developer ID Application* certificate and checked by Apple (*notarized*), so macOS opens it without a warning and keeps its permissions after an update. The certificate shows the name of its owner to anyone who looks at the app.
+
+The *Sign the package of the Mac* job needs these secrets in the `release` environment of the repository. Without them the release stops before publishing anything.
+
+| Secret | What it is |
+| --- | --- |
+| `MAC_CERTIFICATE` | The certificate with its private key, exported from Keychain Access as `.p12`, in Base64 |
+| `MAC_CERTIFICATE_PASSWORD` | The password chosen while exporting it |
+| `NOTARY_KEY` | The contents of the `.p8` of an App Store Connect API key |
+| `NOTARY_KEY_ID` | The identifier of that key |
+| `NOTARY_ISSUER` | The *Issuer ID* shown above the list of keys |
+
+1. Create the certificate in [Certificates](https://developer.apple.com/account/resources/certificates/list), which only the *Account Holder* can do. The request that it asks for comes from Keychain Access, under *Certificate Assistant*, and the private key stays in that Mac.
+2. In Keychain Access, under *My Certificates*, export it as `.p12`.
+3. In App Store Connect, under *Users and Access → Integrations*, create a team key with the *Developer* role. Its file can only be downloaded once.
+4. Save the secrets. The commands that name no file ask for the value:
+
+   ```bash
+   base64 -i certificate.p12 | gh secret set MAC_CERTIFICATE --env release
+   ```
+
+   ```bash
+   gh secret set MAC_CERTIFICATE_PASSWORD --env release
+   ```
+
+   ```bash
+   gh secret set NOTARY_KEY --env release < AuthKey.p8
+   ```
+
+   ```bash
+   gh secret set NOTARY_KEY_ID --env release
+   ```
+
+   ```bash
+   gh secret set NOTARY_ISSUER --env release
+   ```
+
+5. Keep the `.p12`, its password and the `.p8` in a password manager, and delete the files.
+
+In the settings of the environment, allow only tags like `v*.*.*`, so that no other branch reaches the secrets.
+
+**Always sign with the same team.** Installed copies refuse a version signed by another one, and only a new installation by hand gets them out of it. A renewed certificate of the same team is accepted. If the private key leaks, revoke the certificate with Apple.
 
 ## When something goes wrong
 
